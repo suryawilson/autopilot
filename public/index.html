@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Autopilot</title>
+<link rel="icon" type="image/svg+xml" href="/logo-mark.svg">
 <style>
 :root{--bg:#0c1524;--nav:#0a1220;--panel:#0f1a2b;--card:#132238;--card2:#18294a;--line:#22344f;--line2:#2c4163;--fg:#e4ebf5;--mut:#8b9bb4;--dim:#5f7090;
 --acc:#9cc2ff;--chip:#1c2e4d;--chipfg:#cfe0ff;--ok:#56d39a;--warn:#f0b35a;--err:#ff7a7a;--pill:#ece6f6;
@@ -12,7 +13,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 .mono{font-family:var(--mono)}.mut{color:var(--mut)}.dim{color:var(--dim)}
 /* left nav */
 nav{background:var(--nav);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:4px}
-nav .logo{font:800 20px var(--sans);color:#fff;margin-bottom:18px;letter-spacing:-1px}
+nav .logo img{display:block;margin:0 auto}nav .logo{font:800 20px var(--sans);color:#fff;margin-bottom:18px;letter-spacing:-1px}
 nav a{width:64px;padding:8px 0 6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:12px;text-decoration:none;cursor:pointer}
 nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav a:hover{color:var(--fg)}nav a.on{background:var(--card2);color:#fff}
@@ -57,6 +58,12 @@ nav .av{width:30px;height:30px;border-radius:50%;background:#4fd1a1;color:#08251
 .meta{display:flex;align-items:center;gap:10px;font:12.5px var(--mono);color:var(--mut);margin:8px 0 18px}
 .copy{margin-left:auto;background:transparent;border:1px solid var(--line2);border-radius:6px;font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--mut);padding:2px 8px}.copy:hover{color:var(--fg)}
 .composer{padding:0 22px 12px}
+.clip{border:1px solid var(--line2);background:transparent;color:var(--fg);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;flex:none}.clip:hover{background:var(--line)}
+.cbox.drop{outline:2px dashed var(--acc);outline-offset:2px}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.atts:empty{display:none}
+.att{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono);border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 6px 4px 10px}
+.att.up{opacity:.6}.att.bad{border-color:#f87171;color:#f87171}.att button{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 4px}
+.ex.u .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ex.u .files span{font:11.5px var(--mono);border:1px solid var(--line2);border-radius:999px;padding:2px 8px;opacity:.85}
 .cbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:16px;padding:8px 8px 8px 16px}
 .cbox textarea{flex:1;border:0;background:transparent;resize:none;height:44px;padding:10px 0}
 .pill{background:transparent;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font:600 12.5px var(--mono)}
@@ -69,6 +76,12 @@ nav .av{width:30px;height:30px;border-radius:50%;background:#4fd1a1;color:#08251
 .tabs button{flex:1;background:transparent;border:0;border-radius:10px;padding:6px 4px;font-size:13px;color:var(--mut)}
 .tabs button.on{color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}.tabs button:hover{color:var(--fg)}
 .pane{flex:1;overflow:auto;padding:4px 16px 16px}
+.us .lbl{font:600 11px var(--mono);letter-spacing:.06em;margin-bottom:6px}.us .lbl .dim{font-weight:400;letter-spacing:0;margin-left:6px}
+.ush{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.ush .big{font:600 26px var(--mono)}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:6px 0 10px}.stack i{display:block;height:100%}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.urun{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.urun .mono{font-size:11px;margin-top:2px}
+.utool{font-size:12px}.utool .n{font-family:var(--mono)}.utool .mono{float:right;font-size:11px}
 .kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font:13px var(--mono)}.kv b{font-weight:600;text-align:right}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--acc)}
 .proc{border-left:2px solid var(--line2);margin-left:6px;padding:0 0 12px 14px;position:relative;font:12.5px var(--mono)}
@@ -103,25 +116,91 @@ nav .av{width:30px;height:30px;border-radius:50%;background:#4fd1a1;color:#08251
 .appr .res{font:12.5px var(--mono)}.appr .res.ok{color:var(--ok)}.appr .res.bad{color:var(--err)}
 nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;background:var(--warn);color:#2a1a00;border-radius:999px;font:700 10px var(--sans);padding:1px 5px;display:none}
 .tool .w.write{color:var(--acc)}
+#v-home{overflow:auto}.home{max-width:1000px;width:100%;margin:0 auto;padding:34px 36px 60px}
+.home .greet{display:flex;align-items:baseline;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px}.home .greet h1{margin:0;font-size:23px;font-weight:650}
+.small{font:600 11.5px var(--mono);color:var(--mut);letter-spacing:.06em}
+.hbox{margin:0 auto;max-width:780px}.hbox .cbox{border:1.5px solid #5fd4e6;box-shadow:0 0 0 3px rgba(95,212,230,.12),0 0 24px rgba(95,212,230,.10)}
+.hbox .opts{display:flex;align-items:center;gap:10px;margin-top:10px;font:12px var(--mono);color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px}.seg button{background:transparent;border:0;border-radius:999px;padding:2px 10px;font:600 11.5px var(--mono);color:var(--mut);letter-spacing:.05em}
+.seg button.on{background:var(--card2);color:#fff}.seg button.on:before{content:"●";color:var(--ok);margin-right:5px;font-size:9px}
+.hsec{margin-top:34px}.hsec .hh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.hsec .hh b{font-size:16.5px}.hsec .hh a{margin-left:auto;font:600 12.5px var(--mono);color:var(--fg);cursor:pointer}
+.runc{border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:12px;background:linear-gradient(100deg,#15264a,#22346a 70%,#2c3f7a);padding:12px 16px;margin-bottom:10px;cursor:pointer}
+.runc .st{font:600 11.5px var(--mono);color:var(--ok);letter-spacing:.06em}.runc .st:before{content:"● "}.runc .tt{font-weight:600;margin:6px 0 10px}
+.runc .rw{display:flex;align-items:end;font:12px var(--mono);color:var(--mut)}.runc .rw a{margin-left:auto;color:var(--acc)}
+.outc{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:12px 2px}.outc .tt{font-weight:600}.outc .tt:before{content:"✓ ";color:var(--ok)}.outc .tt.bad:before{content:"! ";color:var(--err)}
+.outc a{font:12px var(--mono);color:var(--mut);cursor:pointer}.outc a:hover{color:var(--fg)}.outc .tm{margin-left:auto;font:12px var(--mono);color:var(--mut)}
+.needc{display:flex;align-items:center;gap:10px;border:1px solid #6b5530;border-radius:12px;padding:10px 14px;margin-bottom:8px;background:#1d2234;cursor:pointer}
+#v-setup{grid-template-columns:240px 1fr}#v-setup,#v-agents,#v-flows{grid-template-rows:minmax(0,1fr)}.snav{border-right:1px solid var(--line);padding:22px 18px;background:var(--panel)}.snh b{font-size:20px}.snh{margin-bottom:22px}
+#setupnav{display:flex;flex-direction:column;gap:4px}#setupnav button{background:transparent;border:0;text-align:left;font:600 14px var(--mono);color:var(--fg);padding:7px 4px}#setupnav button.on{color:#fff;text-decoration:underline 2px var(--ok);text-underline-offset:7px}
+.smain{overflow:auto;min-height:0}.crumb{padding:18px 28px;border-bottom:1px solid var(--line)}.crumb b{font-size:21px}.page.wide{max-width:1180px}
+.wone{background:linear-gradient(160deg,#152548,#1b2c55)}.pill2{background:var(--pill);color:#2a2340;border:0;border-radius:999px;padding:7px 16px;font-weight:600}
+.phead{display:flex;gap:12px;align-items:flex-start}.phead>div{flex:1}.srch{border-radius:999px;width:180px}
+.agrow{padding:14px 0;border-bottom:1px solid var(--line)}.agrow b{font-size:16px}.agrow .d{color:var(--fg)}.agrow .mt{font:12.5px var(--mono);color:var(--mut);margin-top:6px}.agrow .row{margin-top:8px}
+.agback{font:600 12px var(--mono);letter-spacing:.06em;color:var(--mut);cursor:pointer;background:none;border:0;padding:0;margin-bottom:14px}.agback:hover{color:var(--fg)}
+.aghead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.aghead h1{margin:0;font-size:26px}.aghead .tag{font:13px var(--mono);color:var(--mut)}.aghead .sp{flex:1}
+.aglink{font:13px var(--mono);color:var(--mut);background:none;border:0;cursor:pointer}.aglink:hover{color:var(--fg);text-decoration:underline}
+.agdesc{font-size:17px;line-height:1.5;margin:18px 0 28px;max-width:760px}
+.aggiven h3{font-size:16px;margin:0 0 12px}.aggiven h3 span{font:400 13px var(--mono);color:var(--mut)}
+.agr{display:grid;grid-template-columns:170px 1fr;gap:4px 18px;padding:9px 0}.agr .k{font:600 12px var(--mono);letter-spacing:.06em;color:var(--mut);padding-top:2px}
+.agr .sum{font-weight:600;margin-bottom:4px}.agr .ch{font:13px var(--mono);color:var(--mut);line-height:1.8}.agr .ch .off{opacity:.45;text-decoration:line-through}
+.agrules{margin-top:14px}.agrules summary{cursor:pointer;font-weight:600}.agrules pre{white-space:pre-wrap;font:12px/1.55 var(--mono);color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:480px;overflow:auto;margin-top:10px}
+.agrow b.nm{cursor:pointer}.agrow b.nm:hover{text-decoration:underline}
+.grp2{display:flex;align-items:baseline;gap:8px;margin:26px 0 4px;border-bottom:1px solid var(--line2);padding-bottom:8px}.grp2 b{font-size:17px}
+.modal{position:fixed;inset:0;background:rgba(3,8,18,.6);display:none;place-items:center;z-index:20}.modal.on{display:grid}
+.mbox{width:min(720px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+.mh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.mh b{flex:1;font-size:18px}.mb{padding:16px 18px;overflow:auto}.mb input,.mb select{width:100%}.mb .small{margin:12px 0 6px}
+.mf{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}.mf .msg{margin-right:auto}
+.steps5{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}.steps5 button{background:transparent;border:0;padding:10px 8px;font:600 12.5px var(--mono);color:var(--mut)}.steps5 button.on{color:#fff;box-shadow:inset 0 -2px 0 var(--ok)}
+.seg.big{display:flex}.seg.big button{flex:1;padding:6px 12px;font:600 14px var(--sans)}.seg.big button.on:before{content:""}.seg.big button.on{background:#2d6b53}
+.legend{display:flex;gap:16px;font:600 11.5px var(--mono);color:var(--fg);align-items:center;flex-wrap:wrap;margin-top:8px}.legend .r{margin-left:auto;color:var(--mut)}
+.mk{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}.mk.cleared{background:#e4ebf5}.mk.nothing{border:2px solid #e4ebf5;border-radius:50%}.mk.door{background:var(--warn);transform:rotate(45deg) scale(.85)}.mk.stopped{background:#ff9466}.mk.running{background:var(--ok);border-radius:50%}
+.tl{border:1px solid var(--line2);border-radius:8px;margin-top:10px;overflow:hidden}.tlh,.tlr{display:grid;grid-template-columns:300px 1fr}.tlh{background:var(--card2);font:600 11.5px var(--mono);color:var(--mut)}
+.tlh>div,.tlr>div{padding:10px 12px}.tlr{border-top:1px solid var(--line)}.tlr>div:first-child,.tlh>div:first-child{border-right:1px solid var(--line2)}
+.tlcols{display:grid;grid-template-columns:repeat(8,1fr);padding:0!important}.tlcols span{padding:10px 8px;border-left:1px solid var(--line)}
+.lane{position:relative;padding:0!important;background-image:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--line) calc(12.5% - 1px) 12.5%)}
+.lane .fut{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(156,194,255,.07) 6px 12px)}.lane .now{position:absolute;top:0;bottom:0;width:2px;background:var(--ok)}
+.lane .mk{position:absolute;top:calc(50% - 6px);cursor:pointer}.lane .nx{position:absolute;top:calc(50% - 5px);width:10px;height:10px;border:1px dashed var(--acc);border-radius:50%}
+.tlr .fn b{display:block}.tlr .fn .mono{font-size:12px;color:var(--mut)}
+.avmenu{position:fixed;left:84px;bottom:16px;width:330px;background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:16px;display:none;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.5)}.avmenu.on{display:block}
+.avmenu a{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;color:var(--fg);text-decoration:none;cursor:pointer;border-radius:8px}.avmenu a:hover{background:var(--card)}.avmenu hr{border:0;border-top:1px solid var(--line2);margin:8px 0}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid var(--line2);border-radius:12px;padding:4px;margin:8px 0;max-width:420px}.themes button{background:transparent;border:0;border-radius:9px;padding:8px;font-weight:600;color:var(--fg)}.themes button.on{background:var(--card)}
+nav .av{cursor:pointer}
+html[data-theme=light]{--bg:#f5f7fb;--nav:#e9edf5;--panel:#ffffff;--card:#ffffff;--card2:#e6ecf7;--line:#dde3ee;--line2:#c9d2e2;--fg:#17202e;--mut:#5d6b82;--dim:#8592a6;--acc:#2f6fdb;--chip:#e6ecf7;--chipfg:#1c3d78;--pill:#1c2a44}
+html[data-theme=light] .pill2,html[data-theme=light] .newbtn{color:#fff}html[data-theme=light] .runc{background:linear-gradient(100deg,#e8eefb,#dbe5fa)}html[data-theme=light] .wone{background:#eef2fb}
+html[data-theme=light] .md pre,html[data-theme=light] .step pre,html[data-theme=light] .appr pre{background:#f0f3f9;color:#223}html[data-theme=light] nav a.on,html[data-theme=light] .tabs button.on,html[data-theme=light] .steps5 button.on,html[data-theme=light] #setupnav button.on{color:#000}
+html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--card2:#1a1a1a;--line:#777;--line2:#aaa;--fg:#fff;--mut:#ddd;--dim:#bbb;--acc:#7cc4ff;--chip:#222;--chipfg:#fff}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 16px;display:none}
 @media(max-width:1250px){#v-tasks{grid-template-columns:300px minmax(0,1fr) 0}.rail{display:none}}
 </style></head><body>
 <nav>
-  <div class="logo">◈</div>
-  <a data-v="soon" data-t="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <div class="logo"><img src="/logo-mark.svg" alt="Autopilot" width="30" height="31"></div>
+  <a data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
   <a data-v="tasks" data-mode="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</a>
-  <a data-v="tasks" data-mode="task" class="on"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tasks</a>
+  <a data-v="tasks" data-mode="task"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tasks</a>
   <a data-v="approve"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l8 6 8-6"/></svg>Approve<span class="bd" id="apprbadge"></span></a>
   <div class="gap"></div>
-  <a data-v="soon" data-t="Agents"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Agents</a>
-  <a data-v="soon" data-t="Flows"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v4a4 4 0 004 4h6"/></svg>Flows</a>
-  <a data-v="soon" data-t="Apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Apps</a>
+  <a data-v="agents"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Agents</a>
+  <a data-v="flows"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v4a4 4 0 004 4h6"/></svg>Flows</a>
+  <a data-v="apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Apps</a>
   <div class="grow"></div>
   <a data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</a>
-  <div class="av" title="You">ME</div>
+  <div class="av" title="You" id="avatar">ME</div>
 </nav>
 
-<section class="view on" id="v-tasks">
+<section class="view on" id="v-home"><div class="home">
+  <div class="greet"><h1 id="hello">Hello</h1><span class="small" id="hrun"></span></div>
+  <div class="hbox">
+    <div class="atts" id="hatts"></div><form class="cbox" id="hf"><input type="file" id="hfile" multiple hidden><button type="button" class="clip" id="hclip" title="Attach files (or paste / drop them)">📎</button><textarea id="ht" placeholder="Describe the issue, paste a ticket key, or ask about the codebase…"></textarea><select class="pill" id="hmodel"></select><button class="start">RUN ↵</button></form>
+    <div class="opts"><span class="seg" id="hkind"><button type="button" data-k="chat" class="on">CHAT</button><button type="button" data-k="task">TASK</button></span>
+      <select class="chipsel" id="htone"><option value="engineer">◐ tone: Engineer</option><option value="concise">◐ tone: Concise</option><option value="explainer">◐ tone: Explainer</option></select>
+      <span>↵ run · ⇧↵ newline</span></div>
+  </div>
+  <div class="hsec"><div class="hh"><b>Running now</b><span class="small" id="hrc"></span><a data-go="task">All tasks</a></div><div id="hrunning"></div></div>
+  <div class="hsec"><div class="hh"><b>Needs you</b><a data-go="approve">Open approvals</a></div><div id="hneeds"></div></div>
+  <div class="hsec"><div class="hh"><b>Recent outcomes</b><span class="small">today</span></div><div id="houts" style="border-top:1px solid var(--line)"></div></div>
+</div></section>
+
+<section class="view" id="v-tasks">
   <div class="list">
     <div class="top">
       <button class="newbtn" id="new">+ New</button>
@@ -132,16 +211,18 @@ nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;backgroun
     <div class="foot"><i></i><span id="status">online</span></div>
   </div>
   <div class="chat">
-    <div class="hd"><h1 id="title">New task</h1><button class="iconbtn" id="railbtn" title="Toggle side panel">▤</button></div>
+    <div class="hd"><h1 id="title">New task</h1><button class="iconbtn" id="kbbtn" style="display:none" title="Knowledge base files">📚 Knowledge</button><button class="iconbtn" id="railbtn" title="Toggle side panel">▤</button></div>
     <div id="tr"></div>
     <div class="composer">
+      <div class="atts" id="atts"></div>
       <form class="cbox" id="f">
+        <input type="file" id="tfile" multiple hidden><button type="button" class="clip" id="tclip" title="Attach files (or paste / drop them)">📎</button>
         <textarea id="t" placeholder="Describe a task to run in your workspace"></textarea>
         <select class="pill" id="model"></select>
         <select class="pill" id="env"></select>
         <button class="start" id="go">START ↵</button>
       </form>
-      <div class="under"><span class="tagchip">agent: Autopilot</span><span class="tagchip" id="modechip">mode: read-only</span><span id="connchip" class="tagchip" style="display:none"></span><span>runs in your local workspace · ↵ start</span><span class="r" id="ctx">0% of context</span></div>
+      <div class="under"><select class="chipsel" id="agent" title="Agent"></select><select class="chipsel" id="repo" title="Repo this task works on"></select><span class="tagchip" id="modechip">mode: read-only</span><span id="connchip" class="tagchip" style="display:none"></span><span>runs in your local workspace · ↵ start</span><span class="r" id="ctx">0% of context</span></div>
     </div>
   </div>
   <div class="rail">
@@ -150,11 +231,29 @@ nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;backgroun
   </div>
 </section>
 
-<section class="view" id="v-setup"><div class="page">
-  <h1>Setup</h1><p class="lead">Connect the tools Autopilot can read from. Everything here stays on this computer.</p>
-  <div class="subnav"><button class="on">Connectors</button></div>
-  <div id="conns"></div>
-  <div class="card" id="addcard">
+<section class="view" id="v-setup">
+ <aside class="snav"><div class="snh"><b>Setup</b><div class="mut">One place, entered once.</div></div>
+  <div id="setupnav"><button data-s="skills">skills</button><button data-s="connections">connections</button><button data-s="secrets">secrets</button><button data-s="memory">memory</button><button data-s="you">you</button><button data-s="usage">usage</button><button data-s="appearance">appearance</button><button data-s="admin">admin</button></div></aside>
+ <div class="smain"><div class="crumb"><span class="small">SETUP /</span> <b id="scrumb">Skills</b></div><div class="page">
+
+  <div id="sv-skills">
+   <h1>What your agents already know how to do <span class="small" id="skcount"></span></h1>
+   <p class="lead">A skill is a short set of instructions a run reads before a certain kind of job, so the same job is done the same way every time. Every change keeps the old version beside it.</p>
+   <form class="card wone" id="skform"><div class="small">WRITE ONE</div>
+    <div class="grid2" style="margin-top:10px"><input name="name" placeholder="what to call it"><input name="purpose" placeholder="one line: what it is for"></div>
+    <p class="hint">The name is the folder a run loads it from: lowercase letters, numbers and hyphens. The line beside it is what an agent reads when it decides whether to open the skill.</p>
+    <div class="small" style="margin-top:8px">THE WORDS A RUN READS</div>
+    <textarea name="body" rows="7" style="width:100%;margin-top:8px" placeholder="Teach a method, not an answer: values you observe today go stale when the code changes."></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="hint">Your next run has it. A skill is only instructions; what an agent can reach is decided on the agent.</span><span><span class="msg" id="skmsg"></span> <button class="btn pill2">Add it</button></span></div>
+   </form>
+   <input id="skq" placeholder="Find a skill by name, by what it does, or by who wrote it" style="width:100%;border-radius:999px;margin:6px 0 16px">
+   <div id="sklist"></div>
+  </div>
+
+  <div id="sv-connections">
+   <h1>Connections</h1><p class="lead">Tools Autopilot can reach, and the repos Tasks can work on. Everything stays on this computer.</p>
+   <div id="conns"></div>
+   <div class="card" id="addcard">
     <div class="h"><div class="ic">+</div><div class="ti"><b>Add a connector</b><div>Any MCP server: a remote URL, or a local command.</div></div><button class="btn" id="addtoggle">Add</button></div>
     <form id="addform" class="sec" style="display:none">
       <div class="grid2">
@@ -170,12 +269,97 @@ nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;backgroun
       <div class="row" style="margin-top:14px"><button class="btn p">Add connector</button><span class="msg" id="addmsg"></span></div>
     </form>
   </div>
-  <p class="hint">Tokens are saved to <span class="mono">.connectors.env</span> in the project folder (git-ignored, readable only by you). They're never shown again here and the agent can't read them. Each connector only gets the tools you tick, and tools that change data are always blocked.</p>
+   <p class="hint" id="tokhint">Tokens are saved to <span class="mono">.connectors.env</span> in the project folder (git-ignored, readable only by you). They're never shown again here and the agent can't read them. Each connector only gets the tools you tick, and tools that change data are always blocked.</p>
+   <h1 style="margin-top:34px;font-size:21px">Repos</h1><p class="lead">Each task gets its own copy and branch; pushes and PRs wait for your approval. Uses the GitHub connection's token.</p>
+   <div id="repolist"></div>
+   <form class="card" id="repoform"><div class="h"><div class="ic">+</div><div class="ti"><b>Add a repo</b><div>Commands run inside the task's copy of the repo. Leave blank what doesn't apply.</div></div></div>
+      <div class="sec grid2">
+        <label class="f">Short id<input name="id" placeholder="payments-api" required></label>
+        <label class="f">GitHub URL<input name="url" placeholder="https://github.com/acme/payments-api" required></label>
+        <label class="f">Base branch<input name="branch" value="main"></label>
+        <label class="f">Install<input name="install" placeholder="npm ci"></label>
+        <label class="f">Build<input name="build" placeholder="npm run build"></label>
+        <label class="f">Test<input name="test" placeholder="npm test"></label>
+      </div><div class="row" style="margin-top:14px"><button class="btn p">Save repo</button><span class="msg" id="repomsg"></span></div></form>
+  </div>
+
+  <div id="sv-secrets"><h1>Secrets</h1><p class="lead">Which secrets are set. Values are never shown here, never sent to the browser, and never given to the agent.</p><div id="seclist"></div></div>
+
+  <div id="sv-memory">
+   <h1>Memory</h1><p class="lead">What Chats answers from: files in <span class="mono">workspace/docs</span>, notes saved from chats, your repos, and Confluence through the Jira connection.</p>
+   <div class="row" style="margin-bottom:14px"><label class="btn p" style="cursor:pointer">Upload documents<input type="file" id="kbfile" multiple accept=".md,.txt,.pdf,.json,.yaml,.yml,.csv,.html,.log" style="display:none"></label><span class="hint">.md .txt .pdf .json .yaml .csv .html .log, up to 10 MB each</span></div>
+   <div class="card" style="padding:6px 0"><div id="kblist"></div></div>
+  </div>
+
+  <div id="sv-you"><h1>You</h1><p class="lead">Your name, and the model and tone new chats and tasks start with.</p>
+   <form class="card grid2" id="youform"><label class="f">Name<input name="name"></label><label class="f">Role<input value="admin" disabled></label>
+    <label class="f">Default model<select name="model" id="youmodel"></select></label><label class="f">Default tone<select name="tone"><option value="engineer">Engineer</option><option value="concise">Concise</option><option value="explainer">Explainer</option></select></label>
+    <div class="row"><button class="btn p">Save</button><span class="msg" id="youmsg"></span></div></form></div>
+
+  <div id="sv-usage"><h1>Usage</h1><p class="lead">What runs have cost, from this computer's log.</p><div id="usagebox"></div></div>
+
+  <div id="sv-appearance"><h1>Appearance</h1><p class="lead">Applies on this computer.</p><div class="themes" id="themes2"></div></div>
+
+  <div id="sv-admin"><h1>Admin</h1><p class="lead">Environments, guards and this server.</p><div id="adminbox"></div></div>
+ </div></div>
+</section>
+
+<section class="view" id="v-agents"><div class="smain"><div class="crumb"><span class="small">AGENTS /</span> <b id="agcrumb">Agents</b></div><div class="page">
+  <div id="agdetail" style="display:none"></div>
+  <div id="agindex"><div class="phead"><div><h1>Agents <span class="small" id="agcount"></span></h1><p class="lead">An agent is its own instructions plus what it is given: built-in tools, connections and skills. Every agent runs on the task rules: writes wait for your approval.</p></div>
+   <input id="agq" placeholder="Search" class="srch"><button class="btn pill2" id="agnew">New agent</button></div>
+  <div id="aglist"></div></div>
+</div></div></section>
+
+<section class="view" id="v-flows"><div class="smain"><div class="crumb"><span class="small">FLOWS /</span> <b>Flows</b></div><div class="page wide">
+  <div class="phead"><div><h1>Flows <span class="small" id="flcount"></span></h1><p class="lead">What will happen without you, and where you are still needed.</p></div>
+   <input id="flq" placeholder="Search" class="srch"><button class="btn pill2" id="flnew">Describe a flow</button></div>
+  <div class="legend"><span><i class="mk cleared"></i>CLEARED</span><span><i class="mk nothing"></i>FOUND NOTHING</span><span><i class="mk door"></i>AT A DOOR</span><span><i class="mk stopped"></i>STOPPED</span><span><i class="mk running"></i>RUNNING</span><span class="r">HATCHED = AHEAD OF NOW</span></div>
+  <p class="hint">Each mark is one run, placed when it started. Click a mark to open that run.</p>
+  <div class="tl" id="timeline"></div>
+  <div class="hsec"><div class="hh"><span class="small">STANDING AT A DOOR · <span id="doorn">0</span> · nothing moves past these without a person</span></div><div id="doors"></div></div>
+</div></div></section>
+
+<section class="view" id="v-apps"><div class="page">
+  <h1>Apps</h1><p class="lead">Add more tools for Autopilot to connect to, and keep your team's links in one place.</p>
+  <div class="sec" style="border:0;padding:0;margin:0 0 8px"><h4>CONNECTOR CATALOG</h4></div><div id="catalog" class="grid2"></div>
+  <div class="sec"><h4>QUICK LINKS</h4><div id="links" class="row"></div>
+    <form class="row" id="linkform" style="margin-top:12px"><input name="name" placeholder="Grafana" style="width:160px"><input name="url" placeholder="https://grafana.example.com" style="flex:1"><button class="btn">Add link</button></form></div>
 </div></section>
 
 <section class="view" id="v-approve"><div class="page"><h1>Approve</h1><p class="lead">Changes Autopilot wants to make through a connector. Nothing is written until you approve it. Unanswered requests are denied after 10 minutes.</p><div id="apprlist"></div></div></section>
 <section class="view" id="v-soon"><div class="page"><h1 id="soontitle"></h1><div class="soon">This area isn't built yet in the prototype.</div></div></section>
 <div class="toast" id="toast"></div>
+<div class="modal" id="agmodal"><div class="mbox"><div class="mh"><b id="agmtitle">New agent</b><button class="iconbtn" data-close>✕</button></div>
+ <div class="steps5" id="agsteps"><button data-st="1">① Name it</button><button data-st="2">② Built-in tools</button><button data-st="3">③ Connections</button><button data-st="4">④ Skills</button><button data-st="5">⑤ Instructions</button></div>
+ <form id="agform"><div class="mb">
+  <div data-p="1"><div class="small">SHORT ID</div><input name="id" placeholder="incident-helper"><p class="hint">Lowercase letters, numbers, - or _. Can't change later.</p>
+   <div class="small">NAME</div><input name="name" placeholder="Incident helper"><p class="hint">You can rename it later; nothing breaks.</p>
+   <div class="small">WHAT IT IS FOR</div><input name="purpose" placeholder="Investigates failed payments on PRE and writes up what it finds."><p class="hint">One sentence, in your words. It shows everywhere the agent does.</p>
+   <div class="small">WHO CAN SEE AND USE IT</div><div class="seg big" id="agvis"><button type="button" data-v="me" class="on">Only me</button><button type="button" data-v="everyone">Everyone here</button></div><p class="hint" id="agvishint">Only you see it.</p>
+   <div class="grid2"><div><div class="small">WORKS IN</div><select name="kind"><option value="task">Tasks</option><option value="chat">Chats</option></select></div><div><div class="small">TONE</div><select name="tone"><option value="engineer">Engineer</option><option value="concise">Concise</option><option value="explainer">Explainer</option></select></div>
+    <div><div class="small">MODEL</div><select name="model" id="agmodel"></select></div><div><div class="small">DEFAULT REPO</div><select name="repo" id="agrepo"></select></div></div></div>
+  <div data-p="2"><p class="hint">What it may do on its own. Anything that changes Jira or GitHub still waits for your approval.</p><div id="agtools"></div>
+   <div class="grid2" style="margin-top:14px"><div><div class="small">SUBAGENTS RUNNING AT ONCE</div><input name="subagents" type="number" min="0" max="10" placeholder="not set"><p class="hint">How many helpers a task may have working at the same time. Empty or 0: no subagents.</p></div>
+    <div><div class="small">SUBAGENT LEVELS</div><input name="depth" type="number" min="0" max="3" placeholder="not set"><p class="hint">1 lets the task start subagents, 2 lets those start their own. Saved with the agent; told to the agent as a limit.</p></div></div></div>
+  <div data-p="3"><p class="hint">Which connections it may use. Each connection's own tool ticks and write switch still apply.</p><div class="row" id="agconns"></div></div>
+  <div data-p="4"><p class="hint">Which skills it reads before a job.</p><div class="row" id="agskills"></div></div>
+  <div data-p="5"><div class="small">INSTRUCTIONS</div><textarea name="role" rows="9" style="width:100%" placeholder="You help on-call engineers. Start by… Always… Never…"></textarea><p class="hint">Added to Autopilot's own instructions for every run of this agent.</p></div>
+ </div><div class="mf"><span class="msg" id="agmsg"></span><button type="button" class="btn" id="agback">Back</button><button type="button" class="btn pill2" id="agnext">Next</button><button class="btn p" id="agsave">Save agent</button></div></form></div></div>
+<div class="modal" id="flmodal"><div class="mbox"><div class="mh"><b>Describe a flow</b><button class="iconbtn" data-close>✕</button></div>
+ <form id="flform"><div class="mb" style="display:grid;gap:10px">
+  <div class="small">WHAT SHOULD HAPPEN, AND WHEN</div><textarea name="prompt" id="fldesc" rows="4" placeholder="Every weekday at 9:00, list Jira bugs created since yesterday in project ABC, group them by component and flag anything P1." required></textarea>
+  <p class="hint" id="flparsed">I'll read the schedule from your words; you can change it below.</p>
+  <div class="grid2"><label class="f">Name<input name="name" id="flname"></label><label class="f">Short id<input name="id" id="flid"></label>
+   <label class="f">Agent<select name="agent" id="flagent"></select></label><label class="f">Environment<select name="env" id="flenv"></select></label>
+   <label class="f">When<select name="type" id="fltype"><option value="weekdays">Weekdays at…</option><option value="daily">Every day at…</option><option value="hourly">Every hour at minute…</option><option value="manual">Only when I click Run</option></select></label>
+   <label class="f" id="fltimewrap">Time<input name="time" id="fltime" type="time" value="09:00"></label><label class="f" id="flminwrap" style="display:none">Minute<input name="minute" type="number" min="0" max="59" value="0"></label></div>
+ </div><div class="mf"><span class="msg" id="flmsg"></span><button class="btn p">Save flow</button></div></form></div></div>
+<div class="avmenu" id="avmenu"><div class="small" id="avwho">SIGNED IN AS</div><div class="small" style="color:var(--ok)">ADMIN</div>
+ <a data-m="you">👤 <span><b>You</b><br><span class="mut mono">Name, model and tone</span></span></a>
+ <div class="small" style="margin-top:6px">APPEARANCE</div><div class="themes" id="themes"></div><a data-m="appearance" class="mut" style="font-size:13px">More appearance options →</a><hr>
+ <a data-m="monitor">◔ <span><b>Monitor</b><br><span class="mut mono">Server, runs and this computer</span></span></a><hr>
+ <a data-m="signout">⇥ <span><b>Sign out</b><br><span class="mut mono">No sign-in yet: comes with invites</span></span></a></div>
 
 <script>
 const $=id=>document.getElementById(id),TAG={Bash:"SH",Read:"FS",Glob:"FS",Grep:"GR",Write:"WR",Edit:"WR"};
@@ -193,16 +377,18 @@ function md(src){const blocks=[];let s=esc(src).replace(/```[\w-]*\n([\s\S]*?)``
  if(list)out.push(`</${list}>`);return out.join("").replace(/<\/p><p>/g,"<br>").replace(/\u0000(\d+)\u0000/g,(_,i)=>blocks[i])}
 
 /* ---------- views ---------- */
+function go(v,mode){const a=[...document.querySelectorAll("nav a")].find(x=>x.dataset.v==v&&(!mode||x.dataset.mode==mode));a&&a.onclick()}
 document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("on",x===a));
  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));$("v-"+a.dataset.v).classList.add("on");
- if(a.dataset.v=="soon")$("soontitle").textContent=a.dataset.t;if(a.dataset.mode)setMode(a.dataset.mode);if(a.dataset.v=="setup")loadConns();if(a.dataset.v=="approve")loadApprovals()});
+ if(a.dataset.v=="soon")$("soontitle").textContent=a.dataset.t;if(a.dataset.mode)setMode(a.dataset.mode);if(a.dataset.v=="setup")loadConns();if(a.dataset.v=="approve")loadApprovals();if(a.dataset.v=="home")home()});
 
 /* ---------- tasks ---------- */
 let cur=null,es=null,S=null,sessions=[];
-function fresh(){return{events:[],steps:{},group:null,cost:0,turns:0,ctx:0,ms:0}}
+function fresh(){return{events:[],steps:{},group:null,cost:0,turns:0,ctx:0,ms:0,win:0,runs:[],tok:{in:0,cread:0,cwrite:0,out:0},models:{}}}
 async function init(){const h=await api("/api/health");$("env").innerHTML=h.envs.map(e=>`<option value="${e.name}" ${e.enabled?"":"disabled"}>env: ${e.name}</option>`).join("");
  $("model").innerHTML=h.models.map(m=>`<option value="${m}">${m.replace(/^claude-/,"").replace(/-(\d)-(\d)$/," $1.$2").replace(/^./,c=>c.toUpperCase())}</option>`).join("");
- footer(h);emptyState();await list();connChip();setInterval(async()=>{footer(await api("/api/health"));list()},8000)}
+ $("hmodel").innerHTML=$("model").innerHTML;footer(h);emptyState();await list();connChip();home();
+ setInterval(async()=>{footer(await api("/api/health"));await list();if($("v-home").classList.contains("on"))home()},8000);setInterval(()=>{const n=Date.now();document.querySelectorAll("#hrunning [data-since]").forEach(e=>e.textContent=hh(n-e.dataset.since))},1000)}
 let BOOTID=null;const footer=h=>{if(!h||!h.boot)return;if(BOOTID&&h.boot!==BOOTID&&!$("updbar")){document.body.insertAdjacentHTML("beforeend",'<div id="updbar" class="toast" style="display:block;cursor:pointer">Autopilot was updated or restarted. Click here to reload the page.</div>');$("updbar").onclick=()=>location.reload()}BOOTID=BOOTID||h.boot;$("status").textContent=`online · v${h.version} · ${h.running} running`;const b=$("apprbadge");b.textContent=h.approvals||"";b.style.display=h.approvals?"block":"none";
  if($("v-approve").classList.contains("on"))loadApprovals()};
 async function connChip(){const c=await api("/api/connectors");const on=(c.connectors||[]).filter(x=>x.status=="connected"&&x.envs.includes($("env").value));
@@ -210,8 +396,37 @@ async function connChip(){const c=await api("/api/connectors");const on=(c.conne
  $("modechip").textContent=on.some(x=>x.allowWrites)?"mode: read + approved writes":"mode: read-only"}
 $("env").onchange=connChip;
 async function list(){sessions=await api("/api/sessions");drawList()}
-let MODE="task";const NOUN=()=>MODE=="chat"?"chat":"task";
-function setMode(m){if(m===MODE)return;MODE=m;cur=null;es&&es.close();$("v-tasks").classList.toggle("norail",m=="chat");
+let MODE="task";
+/* home */
+let HN=null,HA=[];const hh=d=>{const s=d/1000|0;return s<60?`${s}s`:s<3600?`${s/60|0}m ${s%60}s`:`${s/3600|0}h ${(s%3600)/60|0}m`};
+async function home(tick){const now=Date.now();if(!tick){const h=await api("/api/health");HN=h.user;HA=await api("/api/approvals");sessions=await api("/api/sessions")}
+ const hr=new Date().getHours();$("hello").textContent=`Good ${hr<12?"morning":hr<17?"afternoon":"evening"}${HN?", "+HN:""}`;
+ const run=sessions.filter(s=>s.status=="running");if(tick&&!run.length)return;$("hrun").textContent=run.length?`${run.length} RUNNING`:"";$("hrc").textContent=`${run.length} across your sessions and flows`;
+ $("hrunning").innerHTML=run.map(s=>`<div class="runc" data-open="${s.id}" data-kind="${s.kind||"task"}"><div class="st">WORKING</div><div class="tt">${esc(s.title)}</div>
+  <div class="rw"><div>${esc(s.doing||"Working")} · <span data-since="${s.updated||now}">${hh(now-(s.updated||now))}</span><br><span data-since="${s.runStart||s.created}">${hh(now-(s.runStart||s.created))}</span> │ step ${s.steps||0}</div><a>open →</a></div></div>`).join("")||'<div class="mut">Nothing is running.</div>';if(tick)return;
+ $("hneeds").innerHTML=HA.length?HA.map(a=>`<div class="needc" data-go="approve"><span class="w" style="font:600 11px var(--mono);color:var(--warn)">APPROVE</span><b>${esc(a.tool.split("__").slice(1).join(" · "))}</b><span class="mut" style="margin-left:auto">${esc(a.title)}</span></div>`).join(""):'<div class="mut">Nothing needs you right now.</div>';
+ const day=new Date().setHours(0,0,0,0),done=sessions.filter(s=>s.status!="running"&&(s.updated||s.created)>=day&&s.outcome);
+ $("houts").innerHTML=done.map(s=>`<div class="outc"><div><div class="tt">${esc(s.outcome)}</div><a data-open="${s.id}" data-kind="${s.kind||"task"}">open the ${s.kind=="chat"?"chat":"session"}</a></div><span class="tm">${new Date(s.updated||s.created).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})}</span></div>`).join("")||'<div class="mut" style="padding:12px 2px">No outcomes yet today.</div>'}
+$("v-home").onclick=e=>{const o=e.target.closest("[data-open]");if(o){go("tasks",o.dataset.kind);open(o.dataset.id);return}
+ const g=e.target.closest("[data-go]");if(g)g.dataset.go=="approve"?go("approve"):go("tasks",g.dataset.go)};
+let HK="chat";document.querySelectorAll("#hkind button").forEach(b=>b.onclick=()=>{HK=b.dataset.k;document.querySelectorAll("#hkind button").forEach(x=>x.classList.toggle("on",x==b))});
+function attacher(form,input,clip,box,area){let L=[];const draw=()=>{$(box).innerHTML=L.map((f,i)=>`<span class="att ${f.err?"bad":f.id?"":"up"}" title="${esc(f.err||"")}">📎 ${esc(f.name)} · ${f.err?"failed":f.id?(f.size/1024).toFixed(0)+" KB":"uploading…"}<button type="button" data-x="${i}">✕</button></span>`).join("")};
+ const add=async files=>{for(const file of files){if(L.length>=10){toast("At most 10 files per message");break}const f={name:file.name||"pasted.png"};L.push(f);draw();
+  if(file.size>10e6){f.err="larger than 10 MB";draw();continue}
+  try{const b64=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(String(rd.result).split(",")[1]||"");rd.onerror=rej;rd.readAsDataURL(file)});
+   const r=await api("/api/uploads",{name:f.name,b64});if(r.error)f.err=r.error;else Object.assign(f,r)}catch(e){f.err=String(e)}draw()}};
+ $(clip).onclick=()=>$(input).click();$(input).onchange=e=>{add([...e.target.files]);e.target.value=""};
+ $(box).onclick=e=>{const b=e.target.closest("[data-x]");if(b){L.splice(+b.dataset.x,1);draw()}};
+ $(area).addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs)}});
+ const fm=$(form);fm.addEventListener("dragover",e=>{e.preventDefault();fm.classList.add("drop")});fm.addEventListener("dragleave",()=>fm.classList.remove("drop"));
+ fm.addEventListener("drop",e=>{e.preventDefault();fm.classList.remove("drop");add([...e.dataTransfer.files])});
+ return{ready:()=>L.filter(f=>f.id).map(f=>f.id),busy:()=>L.some(f=>!f.id&&!f.err),clear:()=>{L=[];draw()}}}
+const HATT=attacher("hf","hfile","hclip","hatts","ht"),TATT=attacher("f","tfile","tclip","atts","t");
+$("hf").onsubmit=async ev=>{ev.preventDefault();const text=$("ht").value.trim(),files=HATT.ready();if(!text&&!files.length)return;if(HATT.busy())return toast("Wait for the files to finish uploading");
+ const s=await api("/api/sessions",{env:$("env").value,model:$("hmodel").value,kind:HK,tone:$("htone").value});if(s.error)return toast(s.error);
+ const m=await api(`/api/sessions/${s.id}/messages`,{text,files});if(m.error)toast(m.error);$("ht").value="";HATT.clear();await list();go("tasks",HK);open(s.id)};
+$("ht").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();$("hf").requestSubmit()}};const NOUN=()=>MODE=="chat"?"chat":"task";
+function setMode(m){if(m===MODE)return;MODE=m;cur=null;es&&es.close();$("repo").style.display=m=="chat"?"none":"";$("kbbtn").style.display=m=="chat"?"":"none";$("v-tasks").classList.toggle("norail",m=="chat");
  $("q").placeholder=m=="chat"?"Search chats":"Search tasks";$("t").placeholder=m=="chat"?"Message Autopilot":"Describe a task to run in your workspace";$("go").textContent=m=="chat"?"SEND ↵":"START ↵";emptyState();drawList()}
 function drawList(){const q=$("q").value.toLowerCase(),n=$("narrow").value,day=new Date().setHours(0,0,0,0);
  const l=sessions.filter(s=>(s.kind||"task")==MODE&&(!q||s.title.toLowerCase().includes(q))&&(!n||s.status==n));
@@ -228,16 +443,21 @@ function stepsGroup(){if(S.group)return S.group;const d=document.createElement("
  $("tr").appendChild(d);S.group={d,n:0,bad:0,open:0};return S.group}
 function groupLabel(g){g.d.querySelector(".lbl").textContent=`${g.open?"Running":"Ran"} ${g.n} step${g.n==1?"":"s"}`;const c=g.d.querySelector(".ck");c.className="ck"+(g.open?" run":g.bad?" bad":"");c.textContent=g.bad&&!g.open?"!":"✓"}
 function draw(e){const tr=$("tr");S.events.push(e);const near=tr.scrollHeight-tr.scrollTop-tr.clientHeight<120;
- if(e.type=="user"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex u"><div class="b">${esc(e.text)}</div></div>`);S.start=e.ts}
+ if(e.type=="user"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex u"><div class="b">${esc(e.text)}${e.files&&e.files.length?`<div class="files">${e.files.map(n=>`<span>📎 ${esc(n)}</span>`).join("")}</div>`:""}</div></div>`);S.start=e.ts}
  if(e.type=="text"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex md">${md(e.text)}</div>`)}
+ if(e.type=="info"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="meta">↳ ${esc(e.text)}</div>`)}
  if(e.type=="error"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex err">${esc(e.text)}</div>`)}
  if(e.type=="tool_use"){const g=stepsGroup();g.n++;g.open++;const st=document.createElement("details");st.className="step";
   st.innerHTML=`<summary><span class="tg">${tag(e.name)}</span>${esc(e.name.replace(/^mcp__/,""))} <span class="s">running…</span></summary><pre>${esc(e.input)}</pre><pre class="o"></pre>`;
   g.d.appendChild(st);S.steps[e.id]={st,g,t:e.ts,name:e.name,input:e.input};groupLabel(g)}
  if(e.type=="tool_result"){const x=S.steps[e.id];if(x){x.g.open--;if(e.error)x.g.bad++;x.st.querySelector(".s").textContent=(e.error?"failed · ":"")+((e.ts-x.t)/1000).toFixed(1)+"s";x.st.querySelector(".o").textContent=e.output;x.done=e.ts;x.error=e.error;groupLabel(x.g)}}
  if(e.type=="result"){S.group=null;S.cost+=e.cost||0;S.turns+=e.turns||0;S.ctx=e.ctx||0;S.ms+=e.ms||0;S.out=(S.out||0)+(e.out||0);
-  tr.insertAdjacentHTML("beforeend",`<div class="meta">✓ ${(e.ms/1000).toFixed(1)}s · ${e.turns} turn${e.turns==1?"":"s"} · ${e.out||0} written<button class="copy" data-i="${S.events.length}">⧉ COPY EXCHANGE</button></div>`);
-  $("ctx").textContent=Math.min(100,Math.round(e.ctx/2000))+"% of context"}
+  S.tok.in+=e.tin||0;S.tok.cread+=e.cread||0;S.tok.cwrite+=e.cwrite||0;S.tok.out+=e.out||0;
+  for(const m of e.models||[]){const x=S.models[m.model]||(S.models[m.model]={cost:0,in:0,out:0});x.cost+=m.cost;x.in+=m.in;x.out+=m.out;if(m.window)x.win=m.window}
+  {const top=Object.values(S.models).sort((p,q)=>q.cost-p.cost)[0];if(top&&top.win)S.win=top.win}
+  const ask=[...S.events].reverse().find(x=>x.type=="user");S.runs.push({ask:ask?ask.text:"",ts:e.ts,ms:e.ms||0,api:e.api||0,turns:e.turns||0,cost:e.cost||0,status:e.status||"success"});
+  tr.insertAdjacentHTML("beforeend",`<div class="meta">✓ ${(e.ms/1000).toFixed(1)}s · ${e.turns} turn${e.turns==1?"":"s"} · ${e.out||0} written<button class="copy" data-i="${S.events.length}">⧉ COPY EXCHANGE</button>${MODE=="chat"?`<button class="copy kbsave" data-i="${S.events.length}">＋ SAVE TO KNOWLEDGE</button>`:""}</div>`);
+  $("ctx").textContent=ctxPct()+"% of context";if(tab=="usage")pane()}
  if(e.type=="approval"){S.group=null;tr.insertAdjacentHTML("beforeend",apprCard(e.aid,e.tool,e.input,cur));refreshHealth()}
  if(e.type=="approval_done"){document.querySelectorAll(`.appr[data-aid="${e.aid}"]`).forEach(c=>{c.querySelector(".act").innerHTML=`<span class="res ${e.allow?"ok":"bad"}">${e.allow?"✓ Approved":"✕ "+(e.by=="timeout"?"Denied (no answer in 10 min)":"Denied")}</span>`});refreshHealth()}
  if(e.type=="status")list();
@@ -245,9 +465,9 @@ function draw(e){const tr=$("tr");S.events.push(e);const near=tr.scrollHeight-tr
 $("tr").onclick=e=>{const b=e.target.closest(".copy");if(!b)return;const upto=+b.dataset.i,ev=S.events.slice(0,upto);let i=ev.map(x=>x.type).lastIndexOf("user");
  const txt=ev.slice(i).filter(x=>x.type=="user"||x.type=="text").map(x=>(x.type=="user"?"You: ":"Autopilot: ")+x.text).join("\n\n");navigator.clipboard.writeText(txt).then(()=>toast("Copied"))};
 $("new").onclick=()=>{cur=null;es&&es.close();emptyState();drawList();$("t").focus()};
-$("f").onsubmit=async ev=>{ev.preventDefault();const text=$("t").value.trim();if(!text)return;$("go").disabled=true;
- try{if(!cur){const s=await api("/api/sessions",{env:$("env").value,model:$("model").value,kind:MODE});if(s.error)return toast(s.error);await list();open(s.id)}
- $("t").value="";const r=await api(`/api/sessions/${cur}/messages`,{text,model:$("model").value});if(r.error)toast(r.error);await list();$("title").textContent=(sessions.find(x=>x.id==cur)||{}).title||text}
+$("f").onsubmit=async ev=>{ev.preventDefault();const text=$("t").value.trim(),files=TATT.ready();if(!text&&!files.length)return;if(TATT.busy())return toast("Wait for the files to finish uploading");$("go").disabled=true;
+ try{if(!cur){const s=await api("/api/sessions",{env:$("env").value,model:$("model").value,kind:MODE,agent:$("agent").value,repo:MODE=="task"?$("repo").value:""});if(s.error)return toast(s.error);await list();open(s.id)}
+ $("t").value="";const r=await api(`/api/sessions/${cur}/messages`,{text,files,model:$("model").value});if(r.error)toast(r.error);else TATT.clear();await list();$("title").textContent=(sessions.find(x=>x.id==cur)||{}).title||text}
  finally{$("go").disabled=false}};
 $("t").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}};
 $("railbtn").onclick=()=>$("v-tasks").classList.toggle("norail");
@@ -259,12 +479,38 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".appr [dat
  if($("v-approve").classList.contains("on"))loadApprovals();refreshHealth()});
 async function loadApprovals(){const l=await api("/api/approvals");$("apprlist").innerHTML=l.length?l.map(a=>apprCard(a.aid,a.tool,a.input,a.session,a.title)).join(""):'<div class="soon">Nothing waiting for approval.</div>'}
 const refreshHealth=async()=>footer(await api("/api/health"));
+
+const ctxPct=()=>Math.min(100,Math.round(100*S.ctx/(S.win||200000)));
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":String(n||0);
+const fmtD=ms=>ms<60000?(ms/1000).toFixed(1)+"s":Math.floor(ms/60000)+"m "+Math.round(ms%60000/1000)+"s";
+const fmtClock=ts=>new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+function usagePane(){const running=S.events.length&&(sessions.find(x=>x.id==cur)||{}).status=="running";
+ const live=running?Date.now()-(S.start||Date.now()):0,pct=ctxPct(),t=S.tok,tot=t.in+t.cread+t.cwrite+t.out||1;
+ const seg=[["cread","Read from cache","var(--acc)"],["cwrite","Written to cache","#a78bfa"],["in","New input","#60a5fa"],["out","Written by the model","#f59e0b"]];
+ const tools={};Object.values(S.steps).forEach(x=>{const k=x.name.replace(/^mcp__/,"").replace(/__/," · ");const o=tools[k]||(tools[k]={n:0,ms:0,bad:0});o.n++;o.ms+=(x.done||Date.now())-x.t;if(x.error)o.bad++});
+ const tl=Object.entries(tools).sort((a,b)=>b[1].n-a[1].n),tmax=tl.length?tl[0][1].n:1;
+ if(!S.runs.length&&!running)return'<div class="soon">Cost, tokens, context and tool calls for this task show up here after its first run.</div>';
+ return `<div class="us">
+ <div class="ush"><div><div class="lbl">COST OF THIS ${((sessions.find(x=>x.id==cur)||{}).kind||MODE)=="chat"?"CHAT":"TASK"}</div><div class="big">$${S.cost.toFixed(4)}</div></div>
+  <div class="dim mono" style="text-align:right;font-size:12px">${S.runs.length} run${S.runs.length==1?"":"s"}${running?" + 1 running":""}<br>${S.turns} turns · ${fmtD(S.ms+live)}</div></div>
+ <div class="lbl">CONTEXT <span class="dim">${pct}% of ${fmtN(S.win||200000)}</span></div>
+ <div class="bar"><i style="width:${pct}%;${pct>80?"background:#f87171":""}"></i></div>
+ <div class="dim mono" style="font-size:11px;margin:-10px 0 16px">${fmtN(S.ctx)} tokens in the last call${pct>80?" · nearly full, start a new task soon":""}</div>
+ <div class="lbl">TOKENS <span class="dim">${fmtN(t.in+t.cread+t.cwrite+t.out)} total</span></div>
+ <div class="stack">${seg.map(([k,,c])=>`<i style="width:${100*t[k]/tot}%;background:${c}"></i>`).join("")}</div>
+ <div class="kv">${seg.map(([k,l,c])=>`<span><span class="dot" style="background:${c}"></span>${l}</span><b>${fmtN(t[k])}</b>`).join("")}</div>
+ ${Object.keys(S.models).length?`<div class="lbl" style="margin-top:18px">BY MODEL</div><div class="kv">${Object.entries(S.models).map(([m,x])=>`<span>${esc(m)}</span><b>$${x.cost.toFixed(4)}</b>`).join("")}</div>`:""}
+ <div class="lbl" style="margin-top:18px">RUNS</div>
+ ${S.runs.map((r,i)=>`<div class="urun"><div class="t">${i+1}. ${esc(r.ask.slice(0,90))}</div><div class="mono dim">${fmtClock(r.ts)} · ${fmtD(r.ms)} · ${r.turns} turn${r.turns==1?"":"s"} · $${r.cost.toFixed(4)}${r.status!="success"?` · <span style="color:#f87171">${esc(r.status.replace(/_/g," "))}</span>`:""}</div></div>`).join("")}
+ ${running?`<div class="urun"><div class="t">${S.runs.length+1}. running now</div><div class="mono dim">${fmtD(live)} so far</div></div>`:""}
+ <div class="lbl" style="margin-top:18px">TOOL CALLS <span class="dim">${Object.keys(S.steps).length}</span></div>
+ ${tl.length?tl.map(([k,o])=>`<div class="utool"><span class="n">${esc(k)}</span><span class="mono dim">×${o.n}${o.bad?` · ${o.bad} failed`:""} · ${fmtD(o.ms)}</span><div class="bar" style="margin:4px 0 8px"><i style="width:${100*o.n/tmax}%"></i></div></div>`).join(""):'<div class="dim">No tool calls yet.</div>'}
+ </div>`}
 /* right pane */
 let tab="processes";document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.p;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));pane()});
 function pane(){const p=$("pane");if(!S)return;
  if(tab=="processes"){const st=Object.values(S.steps);p.innerHTML=st.length?st.map(x=>`<div class="proc ${x.done?x.error?"bad":"":"run"}"><span class="tg">${tag(x.name)}</span>${esc(x.name.replace(/^mcp__/,""))}<div class="dim">${x.done?((x.done-x.t)/1000).toFixed(1)+"s":"running…"}</div></div>`).join(""):'<div class="soon">Tool calls show up here while a task runs.</div>'}
- else if(tab=="usage"){const pct=Math.min(100,Math.round(S.ctx/2000));p.innerHTML=`<div class="kv"><span>Context</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div>
-  <div class="kv"><span>Cost</span><b>$${S.cost.toFixed(4)}</b><span>Turns</span><b>${S.turns}</b><span>Output tokens</span><b>${S.out||0}</b><span>Run time</span><b>${(S.ms/1000).toFixed(1)}s</b><span>Tool calls</span><b>${Object.keys(S.steps).length}</b></div>`}
+ else if(tab=="usage")p.innerHTML=usagePane()
  else if(tab=="plan"){const asks=S.events.filter(e=>e.type=="user");p.innerHTML=asks.length?asks.map((e,i)=>`<div class="proc ${i==asks.length-1&&!S.events.some(x=>x.type=="result"&&x.ts>e.ts)?"run":""}">${esc(e.text.slice(0,140))}</div>`).join(""):'<div class="soon">Your asks for this task appear here as a plan.</div>'}
  else if(tab=="record"){p.innerHTML=`<pre class="mono" style="font-size:11px;white-space:pre-wrap;color:var(--mut)">${esc(S.events.map(e=>JSON.stringify(e)).join("\n"))||"No events yet."}</pre>`}
  else p.innerHTML='<div class="soon">Device view isn\'t built yet in the prototype.</div>'}
@@ -312,4 +558,184 @@ $("addform").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(ne
  const r=await api("/api/connectors",body);if(r.error){$("addmsg").textContent=r.error;$("addmsg").className="msg bad";return}
  e.target.reset();e.target.style.display="none";toast("Connector added. Now save its token.");loadConns()};
 init();
-</script></body></html>
+</script>
+<script>
+/* ---------- setup, agents, flows, apps, avatar ---------- */
+let AGENTS={},REPOS=[],CONNS=[],SKILLS=[],YOU={};
+const post=(p,b)=>api(p,b||{});
+const fmtT=t=>t?new Date(t).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
+const formObj=f=>Object.fromEntries(new FormData(f));
+const setMsg=(id,t,ok)=>{$(id).textContent=t;$(id).className="msg "+(ok?"ok":"bad")};
+const agoL=t=>t?ago(t):"never used";
+async function studio(){[AGENTS,REPOS,SKILLS,YOU]=await Promise.all([api("/api/agents"),api("/api/repos"),api("/api/skills"),api("/api/you")]);CONNS=(await api("/api/connectors")).connectors||[];
+ const keep=$("agent").value;$("agent").innerHTML=Object.entries(AGENTS).map(([id,a])=>`<option value="${esc(id)}">agent: ${esc(a.name)}</option>`).join("");if(keep&&AGENTS[keep])$("agent").value=keep;
+ const kr=$("repo").value;$("repo").innerHTML=`<option value="">repo: none (read-only)</option>`+REPOS.map(r=>`<option value="${esc(r.id)}">repo: ${esc(r.id)}</option>`).join("");$("repo").value=kr;
+ $("avatar").textContent=(YOU.name||"ME").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();$("avwho").textContent="SIGNED IN AS "+(YOU.name||"you").toUpperCase();
+ if(YOU.model&&!studio.did){$("model").value=YOU.model;$("hmodel").value=YOU.model}if(YOU.tone&&!studio.did)$("htone").value=YOU.tone;studio.did=1;applyTheme(YOU.theme)}
+$("agent").onchange=()=>{const a=AGENTS[$("agent").value];if(!a)return;if(a.repo&&MODE=="task")$("repo").value=a.repo;if(a.model)$("model").value=a.model};
+document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{const v=a.dataset.v;if(v=="agents"){agShowIndex();loadAgents()}if(v=="flows")loadFlows();if(v=="apps")loadApps();if(v=="setup")setupTab(setupTab.cur||"skills")}));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-close]"))m.classList.remove("on")}));
+/* ---- theme + avatar menu */
+const THEMES=[["system","System"],["light","Light"],["dark","Dark"],["contrast","High contrast"]];
+function applyTheme(t){t=t||"system";const eff=t=="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.dataset.theme=eff=="dark"?"":eff;
+ ["themes","themes2"].forEach(id=>{$(id).innerHTML=THEMES.map(([k,l])=>`<button type="button" data-t="${k}" class="${k==t?"on":""}">${l}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=async()=>{YOU.theme=b.dataset.t;applyTheme(b.dataset.t);await post("/api/you",{theme:b.dataset.t})})})}
+$("avatar").onclick=e=>{e.stopPropagation();$("avmenu").classList.toggle("on")};document.addEventListener("click",e=>{if(!e.target.closest("#avmenu"))$("avmenu").classList.remove("on")});
+$("avmenu").onclick=e=>{const a=e.target.closest("[data-m]");if(!a)return;const m=a.dataset.m;$("avmenu").classList.remove("on");
+ if(m=="signout")return toast("There's no sign-in yet. It comes with invites.");go("setup");setupTab(m=="monitor"?"admin":m)};
+/* ---- setup */
+const STITLE={skills:"Skills",connections:"Connections",secrets:"Secrets",memory:"Memory",you:"You",usage:"Usage",appearance:"Appearance",admin:"Admin"};
+function setupTab(t){setupTab.cur=t;document.querySelectorAll("#setupnav button").forEach(b=>b.classList.toggle("on",b.dataset.s==t));Object.keys(STITLE).forEach(x=>$("sv-"+x).style.display=x==t?"":"none");$("scrumb").textContent=STITLE[t];
+ ({skills:loadSkills,connections:()=>{loadConns();loadRepos()},secrets:loadSecrets,memory:loadKb,you:loadYou,usage:loadUsage,appearance:()=>applyTheme(YOU.theme),admin:loadAdmin})[t]()}
+document.querySelectorAll("#setupnav button").forEach(b=>b.onclick=()=>setupTab(b.dataset.s));
+async function loadSkills(){SKILLS=await api("/api/skills");$("skcount").textContent=SKILLS.length;drawSkills()}
+function drawSkills(){const q=$("skq").value.toLowerCase(),l=SKILLS.filter(k=>!q||(k.name+k.purpose+k.author).toLowerCase().includes(q));
+ $("sklist").innerHTML=`<div class="grp2"><span class="small">YOURS · you wrote these</span><span class="small" style="margin-left:auto">${l.length}</span></div>`+(l.map(k=>`<div class="agrow"><b>${esc(k.name)}</b> <span class="d">— ${esc(k.purpose)}</span>
+  <div class="mt">by ${esc(k.author||"you")} · updated ${ago(k.updated)}</div><div class="row"><button class="btn" data-e="${esc(k.name)}">Edit</button><button class="btn d" data-d="${esc(k.name)}">Delete</button></div></div>`).join("")||'<p class="mut">No skills yet. Write one above.</p>')
+  +`<div class="grp2"><span class="small">SHARED WITH YOU</span></div><p class="mut">Nothing yet. Sharing comes with invites.</p>`;
+ $("sklist").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const k=SKILLS.find(x=>x.name==b.dataset.e),f=$("skform");f.name.value=k.name;f.purpose.value=k.purpose;f.body.value=k.body.trim();f.scrollIntoView({behavior:"smooth"})});
+ $("sklist").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!confirm(`Delete skill ${b.dataset.d}?`))return;await post(`/api/skills/${b.dataset.d}/delete`);loadSkills()})}
+$("skq").oninput=drawSkills;
+$("skform").onsubmit=async e=>{e.preventDefault();const r=await post("/api/skills",formObj(e.target));if(r.error)return setMsg("skmsg",r.error,false);setMsg("skmsg",`Added ${r.name}`,true);e.target.reset();loadSkills()};
+async function loadRepos(){REPOS=await api("/api/repos");const gh=CONNS.find(c=>c.id=="github");
+ $("repolist").innerHTML=(gh&&gh.status!="needs_token"?"":`<div class="card" style="border-color:#6b5530">Add a GitHub token above first: Tasks use it to clone and push.</div>`)+REPOS.map(r=>`<div class="card" data-id="${esc(r.id)}"><div class="h"><div class="ic">⎇</div><div class="ti"><b>${esc(r.id)}</b><div class="mono">${esc(r.slug)} · ${esc(r.branch)}${r.cloned?" · cloned":""}</div></div>
+  <button class="btn" data-a="check">Check access</button><button class="btn d" data-a="del">Remove</button></div>
+  <div class="sec kv">${["install","build","test"].map(k=>`<span>${k}</span><b class="mono">${esc(r[k]||"—")}</b>`).join("")}</div><span class="msg"></span></div>`).join("");
+ document.querySelectorAll("#repolist .card[data-id]").forEach(el=>{const id=el.dataset.id,m=el.querySelector(".msg");
+  el.querySelector("[data-a=check]").onclick=async()=>{m.textContent="Checking…";m.className="msg ok";const r=await post(`/api/repos/${id}/check`);m.textContent=r.error||"OK: Autopilot can reach the repo and branch";m.className="msg "+(r.error?"bad":"ok")};
+  el.querySelector("[data-a=del]").onclick=async()=>{if(!confirm("Remove this repo from Autopilot? (The local copy stays in workspace/repos.)"))return;await post(`/api/repos/${id}/delete`);loadRepos();studio()}})}
+$("repoform").onsubmit=async e=>{e.preventDefault();const r=await post("/api/repos",formObj(e.target));if(r.error)return setMsg("repomsg",r.error,false);e.target.reset();e.target.branch.value="main";setMsg("repomsg","Saved",true);loadRepos();studio()};
+async function loadSecrets(){const d=await api("/api/secrets");const row=(k,l,w,set)=>`<div class="tool" style="grid-template-columns:1fr 1fr auto"><span class="n">${esc(k)}</span><span class="hint">${esc(l)} · ${esc(w)}</span><span class="${set?"msg ok":"msg bad"}">${set?"set":"not set"}</span></div>`;
+ $("seclist").innerHTML=`<div class="card" style="padding:6px 0">${d.connectors.map(x=>row(x.key,x.label,x.connector,x.set)).join("")}${d.env.map(x=>row(x.key,"from .env","server",x.set)).join("")}</div>
+  <p class="hint">Connection secrets live in <span class="mono">.connectors.env</span>; change them on Connections. Server secrets live in <span class="mono">.env</span>. Claude sign-in comes from <span class="mono">claude auth login</span> on this computer.</p>`}
+async function loadKb(){const l=await api("/api/knowledge");$("kblist").innerHTML=l.map(f=>`<div class="tool" style="grid-template-columns:1fr auto auto"><span class="n">${esc(f.path)}</span><span class="hint">${(f.size/1024).toFixed(1)} KB · ${fmtT(f.mtime)}</span><button class="iconbtn" data-del="${esc(f.path)}">✕</button></div>`).join("")||'<div class="tool" style="grid-template-columns:1fr"><span class="hint">No documents yet.</span></div>';
+ document.querySelectorAll("#kblist [data-del]").forEach(b=>b.onclick=async()=>{if(!confirm(`Delete ${b.dataset.del} from memory?`))return;await post("/api/knowledge/delete",{path:b.dataset.del});loadKb()})}
+$("kbfile").onchange=async e=>{for(const f of e.target.files){const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result.split(",")[1]);rd.readAsDataURL(f)});
+  const r=await post("/api/knowledge/upload",{name:f.name,b64});toast(r.error?`${f.name}: ${r.error}`:`Added ${f.name}`)}e.target.value="";loadKb()};
+$("kbbtn").onclick=()=>{go("setup");setupTab("memory")};
+$("tr").addEventListener("click",async e=>{const b=e.target.closest(".kbsave");if(!b)return;const ev=S.events.slice(0,+b.dataset.i);const ask=[...ev].reverse().find(x=>x.type=="user"),ans=ev.filter(x=>x.type=="text"&&x.ts>=(ask?.ts||0)).map(x=>x.text).join("\n\n");
+ const r=await post("/api/knowledge/note",{title:ask?.text.slice(0,80)||"note",text:`**Question:** ${ask?.text||""}\n\n${ans}`});toast(r.error||`Saved to memory: ${r.path}`);if(!r.error){b.disabled=true;b.textContent="✓ SAVED"}});
+async function loadYou(){YOU=await api("/api/you");const f=$("youform");$("youmodel").innerHTML=`<option value="">${esc($("model").options[0]?.text||"default")}</option>`+$("model").innerHTML;f.name.value=YOU.name||"";f.model.value=YOU.model||"";f.tone.value=YOU.tone||"engineer"}
+$("youform").onsubmit=async e=>{e.preventDefault();const r=await post("/api/you",formObj(e.target));if(r.error)return setMsg("youmsg",r.error,false);setMsg("youmsg","Saved",true);studio.did=0;await studio();home()};
+async function loadUsage(){const u=await api("/api/usage"),day=new Date().setHours(0,0,0,0),wk=Date.now()-7*864e5,sum=l=>l.reduce((a,x)=>a+x.cost,0);
+ const by={};u.forEach(x=>{const k=AGENTS[x.agent]?.name||x.agent||"Autopilot";by[k]=by[k]||{n:0,c:0};by[k].n++;by[k].c+=x.cost});
+ $("usagebox").innerHTML=`<div class="grid2"><div class="card"><div class="small">TODAY</div><h1>$${sum(u.filter(x=>x.ts>=day)).toFixed(2)}</h1><div class="mut">${u.filter(x=>x.ts>=day).length} runs</div></div>
+  <div class="card"><div class="small">LAST 7 DAYS</div><h1>$${sum(u.filter(x=>x.ts>=wk)).toFixed(2)}</h1><div class="mut">${u.filter(x=>x.ts>=wk).length} runs</div></div></div>
+  <div class="card"><div class="small">BY AGENT · ALL TIME</div><div class="kv" style="margin-top:10px">${Object.entries(by).sort((a,b)=>b[1].c-a[1].c).map(([k,v])=>`<span>${esc(k)} · ${v.n} runs</span><b>$${v.c.toFixed(3)}</b>`).join("")||"<span class='mut'>No runs yet.</span>"}</div></div>`}
+async function loadAdmin(){const [m,h]=await Promise.all([api("/api/monitor"),api("/api/health")]);
+ $("adminbox").innerHTML=`<div class="card"><div class="small">THIS SERVER</div><div class="kv" style="margin-top:10px"><span>Uptime</span><b>${hh(m.uptime*1000)}</b><span>Node</span><b>${m.node}</b><span>Memory</span><b>${m.rssMB} MB</b><span>Process</span><b>${m.pid}</b><span>Workspace</span><b>${esc(m.workspace)}</b><span>Task copies of repos</span><b>${m.worktrees}</b><span>Flows</span><b>${m.flows}</b><span>Chats and tasks in memory</span><b>${m.sessions}</b></div></div>
+ <div class="card"><div class="small">RUNNING NOW</div>${m.running.map(r=>`<div class="outc"><div><div class="tt">${esc(r.title)}</div><a data-open="${r.id}">${esc(r.doing||"")} · open</a></div><span class="tm">${hh(Date.now()-r.runStart)}</span></div>`).join("")||'<p class="mut">Nothing is running.</p>'}</div>
+ <div class="card"><div class="small">ENVIRONMENTS</div><div class="kv" style="margin-top:10px">${h.envs.map(e=>`<span>${esc(e.name)}</span><b>${e.enabled?"on":"off (disabled in config)"}</b>`).join("")}</div></div>
+ <div class="card"><div class="small">GUARDS</div><ul class="mut" style="margin:8px 0 0;padding-left:18px"><li>Files: reads stay in the workspace; writes only in scratch or a task's own repo copy.</li><li>Commands: read-only commands everywhere; build, test and safe git only in a task's repo copy.</li><li>Connections: only ticked tools; every write waits for Approve; merges, deletes and protected branches are always blocked.</li><li>Secrets never reach the agent. The server only listens on this computer.</li></ul></div>`;
+ $("adminbox").querySelectorAll("[data-open]").forEach(a=>a.onclick=async()=>{await list();go("tasks","task");open(a.dataset.open)})}
+/* ---- agents */
+async function loadAgents(){await studio();const st=await api("/api/agent-stats"),q=$("agq").value.toLowerCase();
+ const all=Object.entries(AGENTS).filter(([id,a])=>!q||(a.name+a.purpose+a.role).toLowerCase().includes(q)),mine=all.filter(([,a])=>!a.builtin),own=all.filter(([,a])=>a.builtin);
+ $("agcount").textContent=`${mine.length} yours · ${own.length} more`;
+ const meta=(id,a)=>{const tl=a.tools.length==4?"all":a.tools.length?a.tools.join(", "):"none",cn=a.connectors=="all"?"all":a.connectors.length?`only ${a.connectors.length}`:"none",sk=a.skills=="all"?"all":a.skills.length?`only ${a.skills.length}`:"none",s=st[id];
+  return `tools ${tl} · connections ${cn} · skills ${sk} · ${a.builtin?"Autopilot's own":a.visibility=="everyone"?"shared with everyone":"only you"} · ${s?`${s.runs} run${s.runs==1?"":"s"} · last used ${ago(s.last)}`:"never used"}${a.kind=="chat"?" · chats":""}`};
+ const row=([id,a])=>`<div class="agrow" data-id="${esc(id)}"><b class="nm">${esc(a.name)}</b> <span class="d">— ${esc(a.purpose||a.role.slice(0,140)||"")}</span><div class="mt">${meta(id,a)}</div>
+  <div class="row"><button class="btn" data-a="start">Start</button><button class="btn" data-a="view">Open</button>${a.builtin?"":`<button class="btn" data-a="edit">Edit</button><button class="btn d" data-a="del">Delete</button>`}</div></div>`;
+ $("aglist").innerHTML=`<div class="grp2"><b>Yours</b></div>${mine.map(row).join("")||'<p class="mut">None yet. Press New agent.</p>'}
+  <div class="grp2"><b>Shared with everyone</b><span class="small">other people's · use them with your own connections</span></div><p class="mut">Nothing yet. Sharing comes with invites.</p>
+  <div class="grp2"><b>Autopilot's own</b><span class="small">read-only · open one to see its whole definition</span></div>${own.map(row).join("")}`;
+ $("aglist").querySelectorAll(".agrow").forEach(el=>{const id=el.dataset.id,a=AGENTS[id];
+  el.querySelector("[data-a=start]").onclick=()=>agStart(id);
+  el.querySelector("[data-a=edit]")?.addEventListener("click",()=>agWizard(id));el.querySelector("[data-a=view]").onclick=el.querySelector(".nm").onclick=()=>agDetail(id);
+  el.querySelector("[data-a=del]")?.addEventListener("click",async()=>{if(!confirm(`Delete agent ${a.name}?`))return;await post(`/api/agents/${id}/delete`);loadAgents()})})}
+$("agq").oninput=loadAgents;$("agnew").onclick=()=>agWizard();
+function agShowIndex(){$("agdetail").style.display="none";$("agindex").style.display="";$("agcrumb").textContent="Agents"}
+function agStart(id){const a=AGENTS[id];go("tasks",a.kind||"task");$("agent").value=id;$("agent").onchange();$("t").focus()}
+const TOOLCHIPS={read:["read files","search"],bash:["commands","tests and builds in a repo copy"],edit:["edit files","commit"],subagents:["subagents"]};
+const ALWAYS=["knowledge","approvals","plan","record","usage"];
+async function agDetail(id){await studio();const a=AGENTS[id];if(!a)return agShowIndex();const r=await api(`/api/agents/${id}/rules`),st=(await api("/api/agent-stats"))[id];
+ const all4=Object.keys(TOOLSETS).every(k=>a.tools.includes(k));
+ const tools=Object.entries(TOOLCHIPS).flatMap(([k,l])=>l.map(x=>a.tools.includes(k)?esc(x):`<span class="off">${esc(x)}</span>`)).concat(ALWAYS);
+ const conns=a.connectors=="all"?CONNS:CONNS.filter(c=>a.connectors.includes(c.id)),sks=a.skills=="all"?SKILLS:SKILLS.filter(k=>a.skills.includes(k.name));
+ const dot=l=>l.length?l.join(" · "):'<span class="off">none</span>';
+ const row=(k,sum,ch)=>`<div class="agr"><div class="k">${k}</div><div><div class="sum">${sum}</div><div class="ch">${ch}</div></div></div>`;
+ const vis=a.builtin?"everyone here":a.visibility=="everyone"?"everyone here":"only you";
+ const rules=r.rules||"",kc=rules.length>=1000?(rules.length/1000).toFixed(1)+"k":rules.length;
+ $("agdetail").innerHTML=`<button class="agback">← AGENTS</button>
+ <div class="aghead"><h1>${esc(a.name)}</h1><span class="tag">${a.builtin?"Autopilot's own · read-only":a.visibility=="everyone"?"yours · shared with everyone":"yours · only you"}</span><span class="sp"></span>
+  <button class="btn pill2" data-a="start">Give it work</button>${a.builtin?"":`<button class="aglink" data-a="edit">edit</button>`}<button class="aglink" data-a="copy">make a copy of your own</button></div>
+ <div class="agdesc">${esc(a.purpose||a.role.slice(0,300)||"No description yet.")}</div>
+ <div class="aggiven"><h3>What it is given <span>as a ${a.kind=="chat"?"chat":"task"} you start</span></h3>
+ ${row("BUILT-IN TOOLS",all4?"All built-in tools, including any added later":"Only some built-in tools",tools.join(" · "))}
+ ${row("CONNECTIONS",a.connectors=="all"?"All connections, including any added later":conns.length?`Only ${conns.length} connection${conns.length==1?"":"s"}`:"No connections",dot(conns.map(c=>esc(c.label)+(c.status=="connected"?"":` <span class="off">(${c.status=="needs_token"?"needs token":"off"})</span>`))))}
+ ${row("SKILLS",a.skills=="all"?"All skills, including any added later":sks.length?`Only ${sks.length} skill${sks.length==1?"":"s"}`:"No skills",dot(sks.map(k=>`<span title="${esc(k.purpose)}">${esc(k.name)}</span>`)))}
+ ${a.repo?row("REPO",esc(a.repo),"its tasks work in their own copy of this repo"):""}
+ ${row("MODEL AND TONE",esc(a.model||"your default model"),esc(a.tone||"engineer")+" tone")}
+ ${a.subagents?row("SUBAGENTS",`${a.subagents} at once`,`${a.depth||1} level${(a.depth||1)==1?"":"s"} deep`):""}
+ ${row("VISIBLE TO",vis,"")}
+ ${row("USED",st?`${st.runs} run${st.runs==1?"":"s"}`:"never used",st?`last used ${ago(st.last)}`:"")}
+ </div>
+ <details class="agrules"><summary>The rules it runs on (${kc} characters)</summary><pre>${esc(rules)}</pre></details>`;
+ const d=$("agdetail");d.querySelector(".agback").onclick=agShowIndex;d.querySelector("[data-a=start]").onclick=()=>agStart(id);
+ d.querySelector("[data-a=edit]")?.addEventListener("click",()=>agWizard(id));
+ d.querySelector("[data-a=copy]").onclick=()=>agWizard(id,false,true);
+ $("agindex").style.display="none";d.style.display="";$("agcrumb").textContent=a.name}
+const TOOLSETS={read:"Read files and search",bash:"Run commands",edit:"Edit files (only in scratch or a task's repo copy)",subagents:"Start subagents"};
+let AGSTEP=1,AGRO=false,AGVIS="me";
+function agStep(n){AGSTEP=Math.max(1,Math.min(5,n));document.querySelectorAll("#agsteps button").forEach(b=>b.classList.toggle("on",+b.dataset.st==AGSTEP));
+ document.querySelectorAll("#agform [data-p]").forEach(p=>p.style.display=+p.dataset.p==AGSTEP?"":"none");$("agback").style.visibility=AGSTEP>1?"":"hidden";$("agnext").style.display=AGSTEP<5?"":"none";$("agsave").style.display=AGSTEP==5&&!AGRO?"":"none"}
+document.querySelectorAll("#agsteps button").forEach(b=>b.onclick=()=>agStep(+b.dataset.st));$("agnext").onclick=()=>agStep(AGSTEP+1);$("agback").onclick=()=>agStep(AGSTEP-1);
+function chips(el,items,sel){$(el).innerHTML=`<label class="sw ${sel=="all"?"on":""}" data-c="all"><i></i>all</label>`+items.map(([k,l])=>`<label class="sw ${sel!="all"&&sel.includes(k)?"on":""}" data-c="${esc(k)}"><i></i>${esc(l)}</label>`).join("")}
+const chipVal=el=>{const on=[...$(el).querySelectorAll(".sw.on")].map(x=>x.dataset.c);return on.includes("all")?"all":on};
+["agconns","agskills"].forEach(el=>$(el).onclick=e=>{const s=e.target.closest(".sw");if(!s||AGRO)return;if(s.dataset.c=="all")$(el).querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===s));else{s.classList.toggle("on");$(el).querySelector("[data-c=all]").classList.remove("on")}});
+$("agvis").onclick=e=>{const b=e.target.closest("button");if(!b||AGRO)return;AGVIS=b.dataset.v;$("agvis").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));$("agvishint").textContent=AGVIS=="me"?"Only you see it.":"Everyone you invite can see and use it, with their own connections."};
+function agWizard(id,ro,copy){const a=id?(copy?{...AGENTS[id],name:AGENTS[id].name+" (my copy)",visibility:"me"}:AGENTS[id]):{name:"",purpose:"",role:"",kind:"task",tone:YOU.tone||"engineer",model:"",repo:"",connectors:"all",skills:"all",tools:["read","bash","edit"],visibility:"me",subagents:0,depth:0},f=$("agform");AGRO=!!ro;
+ $("agmtitle").textContent=ro?a.name:copy?"Copy of "+AGENTS[id].name:id?`Edit ${a.name}`:"New agent";f.reset();f.id.value=copy?(id+"-copy").slice(0,40):id||"";f.id.disabled=!!id&&!copy;f.name.value=a.name;f.purpose.value=a.purpose||"";f.role.value=a.role||"";f.kind.value=a.kind;f.tone.value=a.tone;
+ $("agmodel").innerHTML=`<option value="">default</option>`+$("model").innerHTML;$("agrepo").innerHTML=`<option value="">none</option>`+REPOS.map(r=>`<option>${esc(r.id)}</option>`).join("");f.model.value=a.model||"";f.repo.value=a.repo||"";
+ f.subagents.value=a.subagents||"";f.depth.value=a.depth||"";AGVIS=a.visibility||"me";$("agvis").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v==AGVIS));
+ $("agtools").innerHTML=Object.entries(TOOLSETS).map(([k,l])=>`<label class="tool" style="grid-template-columns:24px 1fr"><input type="checkbox" value="${k}" ${a.tools.includes(k)?"checked":""}><div><div class="n">${esc(l)}</div></div></label>`).join("");
+ chips("agconns",CONNS.map(c=>[c.id,c.label]),a.connectors);chips("agskills",SKILLS.map(k=>[k.name,k.name]),a.skills);
+ f.querySelectorAll("input,select,textarea").forEach(x=>{if(x.name!="id")x.disabled=AGRO});$("agmsg").textContent="";agStep(1);$("agmodal").classList.add("on")}
+$("agform").onsubmit=async e=>{e.preventDefault();const f=e.target,b=formObj(f);b.id=f.id.value;b.visibility=AGVIS;b.tools=[...$("agtools").querySelectorAll("input:checked")].map(x=>x.value);b.connectors=chipVal("agconns");b.skills=chipVal("agskills");
+ const r=await post("/api/agents",b);if(r.error){setMsg("agmsg",r.error,false);if(/id/.test(r.error))agStep(1);return}$("agmodal").classList.remove("on");toast("Agent saved");await loadAgents();if($("agdetail").style.display!="none")agDetail(r.id)};
+/* ---- flows */
+const SLOTS=8,SPAN=24*3600e3;
+async function loadFlows(){await studio();const l=await api("/api/flows"),q=$("flq").value.toLowerCase(),fl=l.filter(f=>!q||(f.name+f.prompt).toLowerCase().includes(q));
+ $("flcount").textContent=l.length;const now=Date.now(),start=now-SPAN*0.875,end=start+SPAN,x=t=>((t-start)/SPAN*100);
+ const hdr=Array.from({length:SLOTS},(_,i)=>new Date(start+i*SPAN/SLOTS).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}));
+ const WN=f=>f.type=="manual"?"when you click Run":f.type=="hourly"?`every hour at :${String(f.minute).padStart(2,"0")}`:`${f.type=="weekdays"?"weekdays":"every day"} at ${f.time}`;
+ const last=f=>{const r=f.runs[f.runs.length-1];return !r?"never run":({cleared:"cleared",nothing:"found nothing",door:"at a door · needs you",stopped:"stopped itself · needs you",running:"running"})[r.status]||r.status};
+ $("timeline").innerHTML=`<div class="tlh"><div>FLOW — ITS NAME, AND WHAT STARTS IT</div><div class="tlcols">${hdr.map(h=>`<span>${h}</span>`).join("")}</div></div>`+(fl.map(f=>`<div class="tlr" data-id="${esc(f.id)}">
+  <div class="fn"><b>${esc(f.name)}</b><span class="mono">${esc(AGENTS[f.agent]?.name||f.agent)} · ${WN(f)} · ${f.enabled?"on":"off"} · ${last(f)}</span>
+   <div class="row" style="margin-top:6px"><button class="btn" data-a="run">Run now</button><span class="sw ${f.enabled?"on":""}" data-a="toggle"><i></i>${f.enabled?"on":"off"}</span><button class="iconbtn" data-a="del" title="Delete">✕</button></div></div>
+  <div class="lane"><div class="fut" style="left:${x(now)}%"></div><div class="now" style="left:${x(now)}%"></div>
+   ${f.runs.filter(r=>r.start>=start).map(r=>`<i class="mk ${r.status}" style="left:calc(${x(r.start)}% - 6px)" title="${esc(r.status)} · ${fmtT(r.start)}" data-open="${r.live?r.session:""}"></i>`).join("")}
+   ${f.next&&f.next<end?`<i class="nx" style="left:calc(${x(f.next)}% - 5px)" title="next run ${fmtT(f.next)}"></i>`:""}</div></div>`).join("")||`<div class="tlr"><div class="mut">No flows yet. Press Describe a flow.</div><div class="lane"><div class="fut" style="left:${x(now)}%"></div><div class="now" style="left:${x(now)}%"></div></div></div>`);
+ const doors=l.flatMap(f=>f.runs.filter(r=>r.status=="door"||r.status=="stopped"&&r.live).map(r=>({f,r})));$("doorn").textContent=doors.length;
+ $("doors").innerHTML=doors.map(({f,r})=>`<div class="needc" data-open="${r.session}"><span class="w" style="font:600 11px var(--mono);color:var(--warn)">${r.status=="door"?"APPROVE":"STOPPED"}</span><b>${esc(f.name)}</b><span class="mut">${esc(r.waiting.join(", ")||"open the run to see why")}</span><span class="mut" style="margin-left:auto">${fmtT(r.start)}</span></div>`).join("")||'<p class="mut">Nothing is waiting on anybody right now.</p>';
+ document.querySelectorAll("#timeline .tlr[data-id]").forEach(el=>{const id=el.dataset.id,f=l.find(x=>x.id==id);
+  el.querySelector("[data-a=run]").onclick=async()=>{const r=await post(`/api/flows/${id}/run`);if(r.error)return toast(r.error);await list();go("tasks","task");open(r.session)};
+  el.querySelector("[data-a=toggle]").onclick=async()=>{const r=await post("/api/flows",{...f,enabled:!f.enabled});if(r.error)toast(r.error);loadFlows()};
+  el.querySelector("[data-a=del]").onclick=async()=>{if(!confirm(`Delete flow ${f.name}?`))return;await post(`/api/flows/${id}/delete`);loadFlows()}});
+ document.querySelectorAll("#v-flows [data-open]").forEach(m=>m.onclick=async()=>{if(!m.dataset.open)return toast("That run was before the last restart, so its details are gone.");await list();go("tasks","task");open(m.dataset.open)})}
+$("flq").oninput=loadFlows;
+$("flnew").onclick=()=>{const f=$("flform");f.reset();$("flagent").innerHTML=Object.entries(AGENTS).map(([id,a])=>`<option value="${esc(id)}">${esc(a.name)}</option>`).join("");$("flenv").innerHTML=$("env").innerHTML;$("fltype").onchange();$("flparsed").textContent="I'll read the schedule from your words; you can change it below.";$("flmodal").classList.add("on");$("fldesc").focus()};
+function parseWhen(t){t=t.toLowerCase();const tm=t.match(/\b(?:at\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b(?=[^\d]|$)/),hm=tm?[((+tm[1])%12)+(tm[3]=="pm"?12:tm[3]=="am"?0:(+tm[1]==12?12:0)),+(tm[2]||0)]:null,HM=hm?`${String(hm[0]).padStart(2,"0")}:${String(hm[1]).padStart(2,"0")}`:"09:00";
+ if(/every\s+hour|hourly/.test(t))return{type:"hourly",minute:(t.match(/minute\s*(\d+)|:(\d{2})/)||[])[1]||0};
+ if(/weekday|work\s*day|mon(day)?\s*(-|to|–)\s*fri/.test(t))return{type:"weekdays",time:HM};
+ if(/every\s*(day|morning|evening|night)|daily|each\s+day|nightly|every\s+\w+day/.test(t))return{type:"daily",time:/night|evening/.test(t)&&!hm?"21:00":HM};return{type:"manual"}}
+$("fldesc").oninput=e=>{const w=parseWhen(e.target.value),f=$("flform");f.type.value=w.type;if(w.time)f.time.value=w.time;if(w.minute!=null)f.minute.value=w.minute;$("fltype").onchange();
+ const nm=e.target.value.replace(/^(every|each|daily|nightly)[^,]*,\s*/i,"").split(/[.,]/)[0].slice(0,60);if(!f.name.dataset.touched)f.name.value=nm?nm[0].toUpperCase()+nm.slice(1):"";if(!f.id.dataset.touched)f.id.value=nm.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+ $("flparsed").textContent=w.type=="manual"?"No schedule found in your words: it will run when you click Run.":`Schedule: ${w.type=="hourly"?"every hour":w.type=="weekdays"?"weekdays":"every day"}${w.time?" at "+w.time:""}.`};
+["name","id"].forEach(n=>$("flform")[n].addEventListener("input",e=>e.target.dataset.touched=1));
+$("fltype").onchange=()=>{const t=$("fltype").value;$("fltimewrap").style.display=["daily","weekdays"].includes(t)?"":"none";$("flminwrap").style.display=t=="hourly"?"":"none"};
+$("flform").onsubmit=async e=>{e.preventDefault();const r=await post("/api/flows",{...formObj(e.target),enabled:true});if(r.error)return setMsg("flmsg",r.error,false);$("flmodal").classList.remove("on");toast("Flow saved");loadFlows()};
+/* ---- apps */
+async function loadApps(){const [cat,lk]=await Promise.all([api("/api/catalog"),api("/api/links")]);
+ $("catalog").innerHTML=cat.map(c=>`<div class="card" style="margin:0" data-id="${esc(c.id)}"><div class="h"><div class="ic">${esc(c.icon)}</div><div class="ti"><b>${esc(c.label)}</b><div>${esc(c.description)}</div></div></div>
+  <div class="row" style="margin-top:12px">${c.installed?`<button class="btn" data-a="open">Added · set up in Connections</button>`:`<button class="btn p" data-a="add">Add</button>`}<span class="hint">needs ${esc(c.needs)}</span><a class="hint" href="${esc(c.docs)}" target="_blank" rel="noopener">docs ↗</a></div></div>`).join("")
+  +`<div class="card" style="margin:0"><div class="h"><div class="ic">C</div><div class="ti"><b>Confluence</b><div>Already included in the Jira &amp; Confluence connection.</div></div></div></div>`
+  +`<div class="card" style="margin:0" data-id=""><div class="h"><div class="ic">+</div><div class="ti"><b>Anything else</b><div>Any MCP server by URL or command.</div></div></div><div class="row" style="margin-top:12px"><button class="btn" data-a="custom">Add custom connection</button></div></div>`;
+ document.querySelectorAll("#catalog [data-a]").forEach(b=>b.onclick=async()=>{const id=b.closest(".card").dataset.id;
+  if(b.dataset.a=="add"){const r=await post(`/api/catalog/${id}/install`);if(r.error)return toast(r.error);toast("Added. Now enter its details in Connections.")}
+  go("setup");setupTab("connections");if(b.dataset.a=="custom")$("addform").style.display=""});
+ $("links").innerHTML=lk.map((l,i)=>`<span class="sw" style="padding:4px 12px"><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:none">${esc(l.name)} ↗</a><button class="iconbtn" data-i="${i}" title="Remove">✕</button></span>`).join("")||'<span class="hint">No links yet.</span>';
+ document.querySelectorAll("#links [data-i]").forEach(b=>b.onclick=async()=>{lk.splice(+b.dataset.i,1);await post("/api/links",{links:lk});loadApps()});
+ $("linkform").onsubmit=async e=>{e.preventDefault();const f=formObj(e.target);if(!/^https?:\/\//.test(f.url))return toast("URL must start with https://");lk.push(f);const r=await post("/api/links",{links:lk});if(r.error)toast(r.error);e.target.reset();loadApps()}}
+studio();
+</script>
+</body></html>

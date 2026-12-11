@@ -127,6 +127,11 @@ export function add(body) {
   writeCfg(cfg); return id;
 }
 
+export function addTemplate(t) {
+  const cfg = readCfg(); if (cfg[t.id]) throw new Error("already added");
+  cfg[t.id] = { label: t.label, description: t.description, icon: t.icon, docs: t.docs, transport: t.transport, secrets: t.secrets, envs: [], allowTools: [] };
+  writeCfg(cfg); return t.id;
+}
 export function remove(id) {
   const cfg = readCfg(), c = cfg[id]; if (!c) return;
   const sec = readSecrets(), keep = secretKeys(Object.fromEntries(Object.entries(cfg).filter(([k]) => k !== id)));
