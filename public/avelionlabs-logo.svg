@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140" role="img" aria-label="Avelion Labs">
+  <defs>
+    <linearGradient id="av-grad" x1="30" y1="112" x2="110" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mark: an "A" apex whose crossbar is replaced by an orbiting node (the "lab") -->
+  <g>
+    <path d="M30 112 L70 28 L110 112" fill="none" stroke="url(#av-grad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="70" cy="86" rx="34" ry="10" fill="none" stroke="url(#av-grad)" stroke-width="3" opacity="0.75" transform="rotate(-18 70 86)"/>
+    <circle cx="70" cy="86" r="9" fill="#06B6D4"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="140" y="94" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="54" letter-spacing="-1.5" fill="#0F172A">
+    <tspan font-weight="700">avelion</tspan><tspan font-weight="300" fill="#4F46E5" dx="6">labs</tspan>
+  </text>
+</svg>

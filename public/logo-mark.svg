@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 16 104 108" width="104" height="108" role="img" aria-label="Autopilot">
+  <defs>
+    <linearGradient id="av-grad" x1="30" y1="112" x2="110" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 112 L70 28 L110 112" fill="none" stroke="url(#av-grad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="86" rx="34" ry="10" fill="none" stroke="url(#av-grad)" stroke-width="3" opacity="0.75" transform="rotate(-18 70 86)"/>
+  <circle cx="70" cy="86" r="9" fill="#06B6D4"/>
+</svg>

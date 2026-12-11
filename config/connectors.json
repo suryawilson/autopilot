@@ -195,5 +195,41 @@
     },
     "denyTools": "^(merge_|delete_|fork_repository|create_repository|update_repository)",
     "protectedBranches": "^(main|master|develop|release.*|prod.*|production)$"
+  },
+  "opensearch": {
+    "label": "OpenSearch",
+    "description": "Search logs and indices, read cluster health and mappings.",
+    "icon": "O",
+    "docs": "https://docs.opensearch.org/latest/ai-agent-integrations/mcp-server/using/",
+    "transport": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "opensearch-mcp-server-py"
+      ],
+      "env": {
+        "OPENSEARCH_URL": "${OPENSEARCH_URL}",
+        "OPENSEARCH_USERNAME": "${OPENSEARCH_USERNAME}",
+        "OPENSEARCH_PASSWORD": "${OPENSEARCH_PASSWORD}"
+      }
+    },
+    "secrets": [
+      {
+        "key": "OPENSEARCH_URL",
+        "label": "OpenSearch URL",
+        "secret": false
+      },
+      {
+        "key": "OPENSEARCH_USERNAME",
+        "label": "Username",
+        "secret": false
+      },
+      {
+        "key": "OPENSEARCH_PASSWORD",
+        "label": "Password"
+      }
+    ],
+    "envs": [],
+    "allowTools": []
   }
 }

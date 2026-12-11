@@ -6,3 +6,11 @@ workspace/scratch/
 workspace/repos/
 data/
 .DS_Store
+workspace/work/
+workspace/docs/notes/
+config/you.json
+config/agents.json
+config/flows.json
+config/repos.json
+config/links.json
+*.bak
