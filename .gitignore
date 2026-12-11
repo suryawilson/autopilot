@@ -1,0 +1,8 @@
+node_modules/
+.env
+.connectors.env
+*.env.local
+workspace/scratch/
+workspace/repos/
+data/
+.DS_Store

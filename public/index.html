@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopilot</title>
+<style>
+:root{--bg:#0c1524;--nav:#0a1220;--panel:#0f1a2b;--card:#132238;--card2:#18294a;--line:#22344f;--line2:#2c4163;--fg:#e4ebf5;--mut:#8b9bb4;--dim:#5f7090;
+--acc:#9cc2ff;--chip:#1c2e4d;--chipfg:#cfe0ff;--ok:#56d39a;--warn:#f0b35a;--err:#ff7a7a;--pill:#ece6f6;
+--mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);display:grid;grid-template-columns:76px 1fr;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+.mono{font-family:var(--mono)}.mut{color:var(--mut)}.dim{color:var(--dim)}
+/* left nav */
+nav{background:var(--nav);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:4px}
+nav .logo{font:800 20px var(--sans);color:#fff;margin-bottom:18px;letter-spacing:-1px}
+nav a{width:64px;padding:8px 0 6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:12px;text-decoration:none;cursor:pointer}
+nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{color:var(--fg)}nav a.on{background:var(--card2);color:#fff}
+nav .gap{height:14px}nav .grow{flex:1}
+nav .av{width:30px;height:30px;border-radius:50%;background:#4fd1a1;color:#08251a;font:700 12px var(--sans);display:grid;place-items:center;margin-top:10px}
+.view{display:none;min-width:0;min-height:0}.view.on{display:grid}
+/* tasks view */
+#v-tasks{grid-template-columns:340px minmax(0,1fr) 400px}#v-tasks.norail{grid-template-columns:340px minmax(0,1fr) 0}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.list .top{padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.newbtn{background:var(--pill);color:#2a2340;border:0;border-radius:14px;padding:10px 14px;text-align:left;font-size:15px}
+.newbtn:hover{filter:brightness(.96)}
+.list input{border-radius:12px;background:transparent}
+.chiprow{display:flex;gap:8px;align-items:center}
+.chipsel{background:transparent;border:1px solid var(--line2);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--fg)}
+.items{flex:1;overflow:auto;padding:4px 10px 10px}
+.grp{font:600 11px var(--mono);color:var(--mut);letter-spacing:.1em;margin:14px 6px 6px}
+.it{padding:8px 10px;border-radius:10px;cursor:pointer}.it:hover{background:var(--card)}.it.on{background:var(--card2)}
+.it .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}.it .m{font:12px var(--mono);color:var(--mut)}
+.it .m .run{color:var(--acc)}.it .m .bad{color:var(--err)}
+.foot{border-top:1px solid var(--line);padding:9px 16px;font:12px var(--mono);color:var(--mut)}.foot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+/* chat */
+.chat{display:flex;flex-direction:column;min-width:0;min-height:0}
+.chat .hd{display:flex;align-items:center;gap:10px;padding:14px 22px 10px;border-bottom:1px solid var(--line)}
+.chat .hd h1{font-size:21px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.iconbtn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--mut);padding:4px 8px}.iconbtn:hover{border-color:var(--line2);color:var(--fg)}
+#tr{flex:1;overflow:auto;padding:16px 22px 24px}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--mut)}.empty h2{color:var(--fg);font-weight:600;margin:0 0 6px}
+.ex{margin:14px 0}.ex.u{display:flex;justify-content:flex-end}.ex.u .b{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:9px 14px;max-width:80%;white-space:pre-wrap}
+.md p{margin:0 0 12px}.md ul,.md ol{margin:0 0 12px;padding-left:22px}.md li{margin:4px 0}
+.md code{background:var(--chip);color:var(--chipfg);border-radius:4px;padding:1px 6px;font:13px var(--mono)}
+.md pre{background:#0a1220;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px var(--mono)}.md pre code{background:none;padding:0}
+.md h3,.md h4{margin:14px 0 6px}.err{color:var(--err)}
+.steps{border:1px solid var(--line2);background:var(--card);border-radius:12px;margin:12px 0}
+.steps>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+.steps>summary::-webkit-details-marker{display:none}.steps>summary .chev{margin-left:auto;color:var(--mut);transition:.15s}.steps[open]>summary .chev{transform:rotate(90deg)}
+.ck{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;background:var(--ok);color:#06281a;font-size:13px;font-weight:800}
+.ck.run{background:var(--acc);animation:p 1s infinite}.ck.bad{background:var(--err)}@keyframes p{50%{opacity:.4}}
+.step{border-top:1px solid var(--line);padding:7px 14px;font:12.5px var(--mono)}.step summary{cursor:pointer;color:var(--fg)}.step .s{color:var(--mut)}
+.step pre{margin:6px 0 2px;padding:8px;background:#0a1220;border-radius:6px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px var(--mono);color:#b9c7dc}
+.tg{display:inline-block;min-width:26px;text-align:center;background:var(--chip);color:var(--chipfg);border-radius:4px;padding:0 5px;margin-right:6px;font-size:11px}
+.meta{display:flex;align-items:center;gap:10px;font:12.5px var(--mono);color:var(--mut);margin:8px 0 18px}
+.copy{margin-left:auto;background:transparent;border:1px solid var(--line2);border-radius:6px;font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--mut);padding:2px 8px}.copy:hover{color:var(--fg)}
+.composer{padding:0 22px 12px}
+.cbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:16px;padding:8px 8px 8px 16px}
+.cbox textarea{flex:1;border:0;background:transparent;resize:none;height:44px;padding:10px 0}
+.pill{background:transparent;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font:600 12.5px var(--mono)}
+.start{background:#3a4a66;border:0;border-radius:999px;padding:8px 16px;font:600 13px var(--mono);color:#dfe8f7}.start:hover{background:#4a5d80}.start:disabled{opacity:.5}
+.under{display:flex;align-items:center;gap:8px;margin-top:8px;font:12px var(--mono);color:var(--mut);flex-wrap:wrap}
+.tagchip{border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--fg)}.under .r{margin-left:auto}
+/* right rail */
+.rail{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);overflow:hidden}
+.tabs{display:flex;gap:2px;margin:12px;padding:4px;border:1px solid var(--line2);border-radius:14px}
+.tabs button{flex:1;background:transparent;border:0;border-radius:10px;padding:6px 4px;font-size:13px;color:var(--mut)}
+.tabs button.on{color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}.tabs button:hover{color:var(--fg)}
+.pane{flex:1;overflow:auto;padding:4px 16px 16px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font:13px var(--mono)}.kv b{font-weight:600;text-align:right}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--acc)}
+.proc{border-left:2px solid var(--line2);margin-left:6px;padding:0 0 12px 14px;position:relative;font:12.5px var(--mono)}
+.proc:before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.proc.run:before{background:var(--acc);animation:p 1s infinite}.proc.bad:before{background:var(--err)}
+.soon{border:1px dashed var(--line2);border-radius:12px;padding:20px;text-align:center;color:var(--mut);margin-top:8px}
+/* setup / connectors */
+#v-setup,#v-soon{overflow:auto}
+.page{max-width:980px;width:100%;margin:0 auto;padding:28px 32px 60px}
+.page h1{font-size:26px;margin:0 0 4px;font-weight:650}.page .lead{color:var(--mut);margin:0 0 22px}
+.subnav{display:flex;gap:6px;margin-bottom:22px}.subnav button{background:transparent;border:1px solid var(--line2);border-radius:999px;padding:5px 14px;color:var(--mut)}.subnav button.on{background:var(--card2);color:#fff}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.card .h{display:flex;align-items:center;gap:12px}.card .ic{width:38px;height:38px;border-radius:10px;background:var(--chip);color:var(--chipfg);display:grid;place-items:center;font:800 16px var(--sans)}
+.card .h .ti{flex:1}.card .h .ti b{font-size:16.5px}.card .h .ti div{color:var(--mut);font-size:13.5px}
+.badge{font:600 11.5px var(--mono);border-radius:999px;padding:3px 10px;border:1px solid}
+.badge.connected{color:var(--ok);border-color:#2d6b53}.badge.needs_token{color:var(--warn);border-color:#6b5530}.badge.off{color:var(--mut);border-color:var(--line2)}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.sec h4{margin:0 0 10px;font:600 11.5px var(--mono);letter-spacing:.08em;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}label.f input,label.f select{color:var(--fg)}
+.hint{font-size:12px;color:var(--dim)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:7px 14px}.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);color:#0b1830;border:0;font-weight:650}.btn.d{color:var(--err)}.btn:disabled{opacity:.5;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:4px 12px 4px 6px;cursor:pointer;user-select:none;font-size:13.5px}
+.sw i{width:30px;height:18px;border-radius:9px;background:var(--line2);position:relative;transition:.15s}.sw i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#cbd6e6;transition:.15s}
+.sw.on i{background:var(--ok)}.sw.on i:after{left:14px}.sw.dis{opacity:.45;cursor:not-allowed}
+.tools{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tool{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:start;padding:7px 10px;border-top:1px solid var(--line);font-size:13px}.tool:first-child{border-top:0}
+.tool .n{font-family:var(--mono)}.tool .ds{color:var(--mut);font-size:12px}.tool .w{font:11px var(--mono);color:var(--warn)}
+.msg{font-size:13px;margin-left:4px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--err)}
+.appr{border:1px solid #6b5530;background:#1d2234;border-radius:12px;padding:12px 14px;margin:12px 0}
+.appr .h{display:flex;align-items:center;gap:10px;font-weight:600}.appr .h .w{font:600 11px var(--mono);color:var(--warn);border:1px solid #6b5530;border-radius:999px;padding:1px 8px}
+.appr pre{margin:8px 0;padding:8px;background:#0a1220;border-radius:6px;max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px var(--mono);color:#b9c7dc}
+.appr .res{font:12.5px var(--mono)}.appr .res.ok{color:var(--ok)}.appr .res.bad{color:var(--err)}
+nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;background:var(--warn);color:#2a1a00;border-radius:999px;font:700 10px var(--sans);padding:1px 5px;display:none}
+.tool .w.write{color:var(--acc)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 16px;display:none}
+@media(max-width:1250px){#v-tasks{grid-template-columns:300px minmax(0,1fr) 0}.rail{display:none}}
+</style></head><body>
+<nav>
+  <div class="logo">◈</div>
+  <a data-v="soon" data-t="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a data-v="tasks" data-mode="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</a>
+  <a data-v="tasks" data-mode="task" class="on"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tasks</a>
+  <a data-v="approve"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l8 6 8-6"/></svg>Approve<span class="bd" id="apprbadge"></span></a>
+  <div class="gap"></div>
+  <a data-v="soon" data-t="Agents"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Agents</a>
+  <a data-v="soon" data-t="Flows"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v4a4 4 0 004 4h6"/></svg>Flows</a>
+  <a data-v="soon" data-t="Apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Apps</a>
+  <div class="grow"></div>
+  <a data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</a>
+  <div class="av" title="You">ME</div>
+</nav>
+
+<section class="view on" id="v-tasks">
+  <div class="list">
+    <div class="top">
+      <button class="newbtn" id="new">+ New</button>
+      <input id="q" placeholder="Search tasks">
+      <div class="chiprow"><select class="chipsel" id="narrow"><option value="">Narrow ·</option><option value="running">running</option><option value="idle">done</option></select></div>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="foot"><i></i><span id="status">online</span></div>
+  </div>
+  <div class="chat">
+    <div class="hd"><h1 id="title">New task</h1><button class="iconbtn" id="railbtn" title="Toggle side panel">▤</button></div>
+    <div id="tr"></div>
+    <div class="composer">
+      <form class="cbox" id="f">
+        <textarea id="t" placeholder="Describe a task to run in your workspace"></textarea>
+        <select class="pill" id="model"></select>
+        <select class="pill" id="env"></select>
+        <button class="start" id="go">START ↵</button>
+      </form>
+      <div class="under"><span class="tagchip">agent: Autopilot</span><span class="tagchip" id="modechip">mode: read-only</span><span id="connchip" class="tagchip" style="display:none"></span><span>runs in your local workspace · ↵ start</span><span class="r" id="ctx">0% of context</span></div>
+    </div>
+  </div>
+  <div class="rail">
+    <div class="tabs" id="tabs"><button data-p="plan">Plan</button><button data-p="record">Record</button><button data-p="device">Device</button><button data-p="processes" class="on">Processes</button><button data-p="usage">Usage</button></div>
+    <div class="pane" id="pane"></div>
+  </div>
+</section>
+
+<section class="view" id="v-setup"><div class="page">
+  <h1>Setup</h1><p class="lead">Connect the tools Autopilot can read from. Everything here stays on this computer.</p>
+  <div class="subnav"><button class="on">Connectors</button></div>
+  <div id="conns"></div>
+  <div class="card" id="addcard">
+    <div class="h"><div class="ic">+</div><div class="ti"><b>Add a connector</b><div>Any MCP server: a remote URL, or a local command.</div></div><button class="btn" id="addtoggle">Add</button></div>
+    <form id="addform" class="sec" style="display:none">
+      <div class="grid2">
+        <label class="f">Short id<input name="id" placeholder="opsgenie" required></label>
+        <label class="f">Name<input name="label" placeholder="Opsgenie"></label>
+        <label class="f">Type<select name="type"><option value="http">Remote (HTTP)</option><option value="sse">Remote (SSE, older servers)</option><option value="stdio">Local command</option></select></label>
+        <label class="f" data-k="url">URL<input name="url" placeholder="https://mcp.example.com/mcp"></label>
+        <label class="f" data-k="cmd" style="display:none">Command<input name="command" placeholder="npx"></label>
+        <label class="f" data-k="cmd" style="display:none">Arguments (space separated)<input name="args" placeholder="-y @vendor/mcp-server --read-only"></label>
+        <label class="f" data-k="url">Auth header<select name="auth"><option value="bearer">Authorization: Bearer &lt;token&gt;</option><option value="basic">Authorization: Basic &lt;email:token&gt;</option><option value="none">None</option></select></label>
+        <label class="f">Token name<input name="key" placeholder="OPSGENIE_TOKEN"><span class="hint">You'll paste the token itself on the next step, into this page.</span></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn p">Add connector</button><span class="msg" id="addmsg"></span></div>
+    </form>
+  </div>
+  <p class="hint">Tokens are saved to <span class="mono">.connectors.env</span> in the project folder (git-ignored, readable only by you). They're never shown again here and the agent can't read them. Each connector only gets the tools you tick, and tools that change data are always blocked.</p>
+</div></section>
+
+<section class="view" id="v-approve"><div class="page"><h1>Approve</h1><p class="lead">Changes Autopilot wants to make through a connector. Nothing is written until you approve it. Unanswered requests are denied after 10 minutes.</p><div id="apprlist"></div></div></section>
+<section class="view" id="v-soon"><div class="page"><h1 id="soontitle"></h1><div class="soon">This area isn't built yet in the prototype.</div></div></section>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id),TAG={Bash:"SH",Read:"FS",Glob:"FS",Grep:"GR",Write:"WR",Edit:"WR"};
+const tag=n=>TAG[n]||(n.startsWith("mcp__")?n.split("__")[1].slice(0,3).toUpperCase():"•");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"now":s<3600?`${s/60|0}m ago`:s<86400?`${s/3600|0}h ago`:`${s/86400|0}d ago`};
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2600)};
+async function api(p,o){const r=await fetch(p,o?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}:{});const j=await r.json().catch(()=>({}));if(!r.ok&&!j.error)j.error=r.statusText;return j}
+// tiny markdown: escape first, then code, bold, lists, paragraphs
+function md(src){const blocks=[];let s=esc(src).replace(/```[\w-]*\n([\s\S]*?)```/g,(_,c)=>(blocks.push(`<pre><code>${c}</code></pre>`),`\u0000${blocks.length-1}\u0000`));
+ s=s.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+ const out=[];let list=null;for(const l of s.split("\n")){const m=l.match(/^\s*(?:[-*•]|(\d+)\.)\s+(.*)/);
+  if(m){const tg=m[1]?"ol":"ul";if(list!==tg){if(list)out.push(`</${list}>`);out.push(`<${tg}>`);list=tg}out.push(`<li>${m[2]}</li>`);continue}
+  if(list){out.push(`</${list}>`);list=null}const h=l.match(/^#{1,4}\s+(.*)/);out.push(h?`<h4>${h[1]}</h4>`:l.trim()?`<p>${l}</p>`:"")}
+ if(list)out.push(`</${list}>`);return out.join("").replace(/<\/p><p>/g,"<br>").replace(/\u0000(\d+)\u0000/g,(_,i)=>blocks[i])}
+
+/* ---------- views ---------- */
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("on",x===a));
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));$("v-"+a.dataset.v).classList.add("on");
+ if(a.dataset.v=="soon")$("soontitle").textContent=a.dataset.t;if(a.dataset.mode)setMode(a.dataset.mode);if(a.dataset.v=="setup")loadConns();if(a.dataset.v=="approve")loadApprovals()});
+
+/* ---------- tasks ---------- */
+let cur=null,es=null,S=null,sessions=[];
+function fresh(){return{events:[],steps:{},group:null,cost:0,turns:0,ctx:0,ms:0}}
+async function init(){const h=await api("/api/health");$("env").innerHTML=h.envs.map(e=>`<option value="${e.name}" ${e.enabled?"":"disabled"}>env: ${e.name}</option>`).join("");
+ $("model").innerHTML=h.models.map(m=>`<option value="${m}">${m.replace(/^claude-/,"").replace(/-(\d)-(\d)$/," $1.$2").replace(/^./,c=>c.toUpperCase())}</option>`).join("");
+ footer(h);emptyState();await list();connChip();setInterval(async()=>{footer(await api("/api/health"));list()},8000)}
+let BOOTID=null;const footer=h=>{if(!h||!h.boot)return;if(BOOTID&&h.boot!==BOOTID&&!$("updbar")){document.body.insertAdjacentHTML("beforeend",'<div id="updbar" class="toast" style="display:block;cursor:pointer">Autopilot was updated or restarted. Click here to reload the page.</div>');$("updbar").onclick=()=>location.reload()}BOOTID=BOOTID||h.boot;$("status").textContent=`online · v${h.version} · ${h.running} running`;const b=$("apprbadge");b.textContent=h.approvals||"";b.style.display=h.approvals?"block":"none";
+ if($("v-approve").classList.contains("on"))loadApprovals()};
+async function connChip(){const c=await api("/api/connectors");const on=(c.connectors||[]).filter(x=>x.status=="connected"&&x.envs.includes($("env").value));
+ $("connchip").style.display=on.length?"":"none";$("connchip").textContent="connectors: "+on.map(x=>x.label).join(", ");
+ $("modechip").textContent=on.some(x=>x.allowWrites)?"mode: read + approved writes":"mode: read-only"}
+$("env").onchange=connChip;
+async function list(){sessions=await api("/api/sessions");drawList()}
+let MODE="task";const NOUN=()=>MODE=="chat"?"chat":"task";
+function setMode(m){if(m===MODE)return;MODE=m;cur=null;es&&es.close();$("v-tasks").classList.toggle("norail",m=="chat");
+ $("q").placeholder=m=="chat"?"Search chats":"Search tasks";$("t").placeholder=m=="chat"?"Message Autopilot":"Describe a task to run in your workspace";$("go").textContent=m=="chat"?"SEND ↵":"START ↵";emptyState();drawList()}
+function drawList(){const q=$("q").value.toLowerCase(),n=$("narrow").value,day=new Date().setHours(0,0,0,0);
+ const l=sessions.filter(s=>(s.kind||"task")==MODE&&(!q||s.title.toLowerCase().includes(q))&&(!n||s.status==n));
+ const g=[["TODAY",l.filter(s=>s.created>=day)],["EARLIER",l.filter(s=>s.created<day)]];
+ $("items").innerHTML=g.filter(x=>x[1].length).map(([h,xs])=>`<div class="grp">${h}</div>`+xs.map(s=>`<div class="it ${s.id==cur?"on":""}" data-id="${s.id}"><div class="t">${esc(s.title)}</div><div class="m">${s.status=="running"?'<span class="run">running</span>':"done"} · ${ago(s.created)} · ${esc(s.env)}${s.cost?` · $${s.cost.toFixed(3)}`:""}</div></div>`).join("")).join("")
+  ||`<div class="grp">NO ${NOUN().toUpperCase()}S YET</div>`;
+ document.querySelectorAll(".it").forEach(e=>e.onclick=()=>open(e.dataset.id))}
+$("q").oninput=drawList;$("narrow").onchange=drawList;
+function emptyState(){$("tr").innerHTML=MODE=="chat"?`<div class="empty"><div><h2>Chat with Autopilot</h2>Ask a quick question, think something through, or look up a Jira issue. Chats keep their own list, apart from your tasks.</div></div>`
+ :`<div class="empty"><div><h2>What should Autopilot look into?</h2>Ask about an incident, a ticket, or "where is X implemented". It reads your workspace and connected tools. Any change through a connector waits for your approval.</div></div>`;$("title").textContent=MODE=="chat"?"New chat":"New task";S=fresh();pane()}
+function open(id){cur=id;S=fresh();$("tr").innerHTML="";es&&es.close();const s=sessions.find(x=>x.id==id);$("title").textContent=s?s.title:"Task";
+ es=new EventSource(`/api/sessions/${id}/stream`);es.onmessage=e=>draw(JSON.parse(e.data));drawList();pane()}
+function stepsGroup(){if(S.group)return S.group;const d=document.createElement("details");d.className="steps";d.innerHTML=`<summary><span class="ck run">✓</span><span class="lbl"></span><span class="chev">›</span></summary>`;
+ $("tr").appendChild(d);S.group={d,n:0,bad:0,open:0};return S.group}
+function groupLabel(g){g.d.querySelector(".lbl").textContent=`${g.open?"Running":"Ran"} ${g.n} step${g.n==1?"":"s"}`;const c=g.d.querySelector(".ck");c.className="ck"+(g.open?" run":g.bad?" bad":"");c.textContent=g.bad&&!g.open?"!":"✓"}
+function draw(e){const tr=$("tr");S.events.push(e);const near=tr.scrollHeight-tr.scrollTop-tr.clientHeight<120;
+ if(e.type=="user"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex u"><div class="b">${esc(e.text)}</div></div>`);S.start=e.ts}
+ if(e.type=="text"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex md">${md(e.text)}</div>`)}
+ if(e.type=="error"){S.group=null;tr.insertAdjacentHTML("beforeend",`<div class="ex err">${esc(e.text)}</div>`)}
+ if(e.type=="tool_use"){const g=stepsGroup();g.n++;g.open++;const st=document.createElement("details");st.className="step";
+  st.innerHTML=`<summary><span class="tg">${tag(e.name)}</span>${esc(e.name.replace(/^mcp__/,""))} <span class="s">running…</span></summary><pre>${esc(e.input)}</pre><pre class="o"></pre>`;
+  g.d.appendChild(st);S.steps[e.id]={st,g,t:e.ts,name:e.name,input:e.input};groupLabel(g)}
+ if(e.type=="tool_result"){const x=S.steps[e.id];if(x){x.g.open--;if(e.error)x.g.bad++;x.st.querySelector(".s").textContent=(e.error?"failed · ":"")+((e.ts-x.t)/1000).toFixed(1)+"s";x.st.querySelector(".o").textContent=e.output;x.done=e.ts;x.error=e.error;groupLabel(x.g)}}
+ if(e.type=="result"){S.group=null;S.cost+=e.cost||0;S.turns+=e.turns||0;S.ctx=e.ctx||0;S.ms+=e.ms||0;S.out=(S.out||0)+(e.out||0);
+  tr.insertAdjacentHTML("beforeend",`<div class="meta">✓ ${(e.ms/1000).toFixed(1)}s · ${e.turns} turn${e.turns==1?"":"s"} · ${e.out||0} written<button class="copy" data-i="${S.events.length}">⧉ COPY EXCHANGE</button></div>`);
+  $("ctx").textContent=Math.min(100,Math.round(e.ctx/2000))+"% of context"}
+ if(e.type=="approval"){S.group=null;tr.insertAdjacentHTML("beforeend",apprCard(e.aid,e.tool,e.input,cur));refreshHealth()}
+ if(e.type=="approval_done"){document.querySelectorAll(`.appr[data-aid="${e.aid}"]`).forEach(c=>{c.querySelector(".act").innerHTML=`<span class="res ${e.allow?"ok":"bad"}">${e.allow?"✓ Approved":"✕ "+(e.by=="timeout"?"Denied (no answer in 10 min)":"Denied")}</span>`});refreshHealth()}
+ if(e.type=="status")list();
+ if(near)tr.scrollTop=tr.scrollHeight;pane()}
+$("tr").onclick=e=>{const b=e.target.closest(".copy");if(!b)return;const upto=+b.dataset.i,ev=S.events.slice(0,upto);let i=ev.map(x=>x.type).lastIndexOf("user");
+ const txt=ev.slice(i).filter(x=>x.type=="user"||x.type=="text").map(x=>(x.type=="user"?"You: ":"Autopilot: ")+x.text).join("\n\n");navigator.clipboard.writeText(txt).then(()=>toast("Copied"))};
+$("new").onclick=()=>{cur=null;es&&es.close();emptyState();drawList();$("t").focus()};
+$("f").onsubmit=async ev=>{ev.preventDefault();const text=$("t").value.trim();if(!text)return;$("go").disabled=true;
+ try{if(!cur){const s=await api("/api/sessions",{env:$("env").value,model:$("model").value,kind:MODE});if(s.error)return toast(s.error);await list();open(s.id)}
+ $("t").value="";const r=await api(`/api/sessions/${cur}/messages`,{text,model:$("model").value});if(r.error)toast(r.error);await list();$("title").textContent=(sessions.find(x=>x.id==cur)||{}).title||text}
+ finally{$("go").disabled=false}};
+$("t").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}};
+$("railbtn").onclick=()=>$("v-tasks").classList.toggle("norail");
+function apprCard(aid,tool,input,sid,title){const [,srv,t]=tool.split("__");let pretty=input;try{pretty=JSON.stringify(JSON.parse(input),null,2)}catch{}
+ return `<div class="appr" data-aid="${aid}" data-sid="${sid}"><div class="h"><span class="w">WRITE</span>${esc(srv)} · ${esc(t)}${title?`<span class="dim" style="font-weight:400;margin-left:auto">${esc(title)}</span>`:""}</div><pre>${esc(pretty)}</pre>
+ <div class="row act"><button class="btn p" data-allow="1">Approve</button><button class="btn d" data-allow="0">Deny</button></div></div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest(".appr [data-allow]");if(!b)return;const c=b.closest(".appr");c.querySelectorAll("button").forEach(x=>x.disabled=true);
+ const r=await api(`/api/sessions/${c.dataset.sid}/approvals/${c.dataset.aid}`,{allow:b.dataset.allow=="1"});if(r.error){toast(r.error);c.querySelector(".act").innerHTML=`<span class="res">${esc(r.error)}</span>`}
+ if($("v-approve").classList.contains("on"))loadApprovals();refreshHealth()});
+async function loadApprovals(){const l=await api("/api/approvals");$("apprlist").innerHTML=l.length?l.map(a=>apprCard(a.aid,a.tool,a.input,a.session,a.title)).join(""):'<div class="soon">Nothing waiting for approval.</div>'}
+const refreshHealth=async()=>footer(await api("/api/health"));
+/* right pane */
+let tab="processes";document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.p;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));pane()});
+function pane(){const p=$("pane");if(!S)return;
+ if(tab=="processes"){const st=Object.values(S.steps);p.innerHTML=st.length?st.map(x=>`<div class="proc ${x.done?x.error?"bad":"":"run"}"><span class="tg">${tag(x.name)}</span>${esc(x.name.replace(/^mcp__/,""))}<div class="dim">${x.done?((x.done-x.t)/1000).toFixed(1)+"s":"running…"}</div></div>`).join(""):'<div class="soon">Tool calls show up here while a task runs.</div>'}
+ else if(tab=="usage"){const pct=Math.min(100,Math.round(S.ctx/2000));p.innerHTML=`<div class="kv"><span>Context</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="kv"><span>Cost</span><b>$${S.cost.toFixed(4)}</b><span>Turns</span><b>${S.turns}</b><span>Output tokens</span><b>${S.out||0}</b><span>Run time</span><b>${(S.ms/1000).toFixed(1)}s</b><span>Tool calls</span><b>${Object.keys(S.steps).length}</b></div>`}
+ else if(tab=="plan"){const asks=S.events.filter(e=>e.type=="user");p.innerHTML=asks.length?asks.map((e,i)=>`<div class="proc ${i==asks.length-1&&!S.events.some(x=>x.type=="result"&&x.ts>e.ts)?"run":""}">${esc(e.text.slice(0,140))}</div>`).join(""):'<div class="soon">Your asks for this task appear here as a plan.</div>'}
+ else if(tab=="record"){p.innerHTML=`<pre class="mono" style="font-size:11px;white-space:pre-wrap;color:var(--mut)">${esc(S.events.map(e=>JSON.stringify(e)).join("\n"))||"No events yet."}</pre>`}
+ else p.innerHTML='<div class="soon">Device view isn\'t built yet in the prototype.</div>'}
+
+/* ---------- connectors ---------- */
+let CENVS=[];
+async function loadConns(){const r=await api("/api/connectors");CENVS=r.envs||[];$("conns").innerHTML=(r.connectors||[]).map(card).join("");bind();connChip()}
+const STATUS={connected:"Connected",needs_token:"Needs token",off:"Off"};
+function card(c){const where=c.transport.type=="stdio"?`command: ${c.transport.command}`:c.transport.url;
+ return `<div class="card" data-id="${c.id}">
+ <div class="h"><div class="ic">${esc(c.icon||c.label[0])}</div><div class="ti"><b>${esc(c.label)}</b><div>${esc(c.description||where)}</div></div><span class="badge ${c.status}">${STATUS[c.status]}</span></div>
+ <div class="sec"><h4>TOKENS</h4><div class="grid2">${c.secrets.map(s=>`<label class="f">${esc(s.label)}<input data-key="${esc(s.key)}" type="${s.secret?"password":"text"}" autocomplete="off" placeholder="${s.set?(s.secret?"saved ••••••••  (type to replace)":"saved (type to replace)"):"not set"}">${s.hint?`<span class="hint">${esc(s.hint)}</span>`:""}</label>`).join("")||'<span class="hint">This connector needs no token.</span>'}</div>
+  ${c.secrets.length?`<div class="row" style="margin-top:12px"><button class="btn p" data-a="save">Save tokens</button>${c.docs?`<a class="hint" href="${esc(c.docs)}" target="_blank" rel="noopener">How to get a token ↗</a>`:""}<span class="msg"></span></div>`:""}</div>
+ <div class="sec"><h4>USE IN</h4><div class="row">${CENVS.map(e=>`<span class="sw ${c.envs.includes(e.name)?"on":""} ${e.enabled?"":"dis"}" data-env="${e.name}" title="${e.enabled?"":"This environment is disabled"}"><i></i>${e.name}</span>`).join("")}</div></div>
+ ${c.writable?`<div class="sec"><h4>WRITES</h4><div class="row"><span class="sw ${c.allowWrites?"on":""}" data-a="writes"><i></i>Allow write tools</span><span class="hint">${c.allowWrites?"On: write tools you tick below can run, and each change waits for your Approve.":(c.id=="jira"?"Off: only read tools can run. Turn on to create, edit, comment on or move issues (each change asks you first).":"Off: only read tools can run. Turn on to create branches, push to them, open PRs and comment (each change asks you first). Merges and protected branches stay blocked.")}</span></div></div>`:""}
+ <div class="sec"><h4>TOOLS THE AGENT MAY USE <span class="dim">· ${c.allowTools.length} allowed</span></h4>
+  <div class="row"><button class="btn" data-a="test">Test connection</button><span class="msg"></span></div><div class="toolbox"></div></div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><span class="hint dim mono">${esc(where)}</span><button class="btn d" data-a="del">Remove</button></div></div>`}
+function bind(){document.querySelectorAll("#conns .card").forEach(el=>{const id=el.dataset.id,msg=(b,t,ok)=>{const m=b.parentElement.querySelector(".msg");m.textContent=t;m.className="msg "+(ok?"ok":"bad")};
+ el.querySelector('[data-a=save]')?.addEventListener("click",async e=>{const vals={};el.querySelectorAll("input[data-key]").forEach(i=>{if(i.value.trim())vals[i.dataset.key]=i.value.trim()});
+  if(!Object.keys(vals).length)return msg(e.target,"Type a value first",false);const r=await api(`/api/connectors/${id}/secrets`,vals);
+  if(r.error)return msg(e.target,r.error,false);toast("Saved");loadConns()});
+ el.querySelector('[data-a=writes]')?.addEventListener("click",async()=>{const on=!el.querySelector('[data-a=writes]').classList.contains("on");
+  if(on&&!confirm("Let Autopilot use write tools for this connector? Every change will still wait for you to press Approve."))return;
+  const r=await api(`/api/connectors/${id}`,{allowWrites:on});if(r.error)toast(r.error);await loadConns();toast(on?"Writes on. Press Test connection and tick the write tools you want.":"Writes off")});
+ el.querySelectorAll(".sw[data-env]").forEach(sw=>sw.onclick=async()=>{if(sw.classList.contains("dis"))return;sw.classList.toggle("on");
+  const envs=[...el.querySelectorAll(".sw.on")].map(x=>x.dataset.env);const r=await api(`/api/connectors/${id}`,{envs});if(r.error)toast(r.error);loadConns()});
+ el.querySelector('[data-a=test]').onclick=async e=>{const b=e.target;b.disabled=true;msg(b,"Connecting…",true);const r=await api(`/api/connectors/${id}/test`,{});b.disabled=false;
+  if(r.error)return msg(b,r.error,false);msg(b,`Connected · ${r.tools.length} tools`,true);tools(el,id,r.tools)};
+ el.querySelector('[data-a=del]').onclick=async()=>{if(!confirm("Remove this connector and its saved tokens?"))return;await api(`/api/connectors/${id}/delete`,{});loadConns()}})}
+async function tools(el,id,list){const c=(await api("/api/connectors")).connectors.find(x=>x.id==id),allow=new Set(c.allowTools),W=c.allowWrites;
+ list.sort((a,b)=>a.mutating-b.mutating||a.name.localeCompare(b.name));
+ el.querySelector(".toolbox").innerHTML=`<div class="tools" style="margin-top:12px">${list.map(t=>`<label class="tool"><input type="checkbox" value="${esc(t.name)}" ${t.never||t.mutating&&!W?"disabled":allow.has(t.name)?"checked":""}><div><div class="n">${esc(t.name)}</div><div class="ds">${esc(t.description)}</div></div>${t.never?'<span class="w">never allowed</span>':t.mutating?(W?'<span class="w write">write · asks you first</span>':`<span class="w">changes data · ${c.writable?"turn on writes":"blocked"}</span>`):t.readOnlyHint?'<span class="hint">read-only</span>':""}</label>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><button class="btn p" data-a="tools">Save allowed tools</button><button class="btn" data-a="all">Tick all read tools</button><span class="msg"></span></div>`;
+ el.querySelector('[data-a=all]').onclick=()=>el.querySelectorAll(".tool input:not(:disabled)").forEach(i=>{if(!list.find(t=>t.name==i.value)?.mutating)i.checked=true});
+ el.querySelector('[data-a=tools]').onclick=async e=>{const allowTools=[...el.querySelectorAll(".tool input:checked")].map(i=>i.value);const r=await api(`/api/connectors/${id}`,{allowTools});
+  if(r.error)return toast(r.error);toast(`${allowTools.length} tools allowed`);el.querySelector("h4 .dim").textContent=`· ${allowTools.length} allowed`}}
+/* add form */
+$("addtoggle").onclick=()=>{const f=$("addform");f.style.display=f.style.display=="none"?"":"none"};
+$("addform").type.onchange=e=>{const st=e.target.value=="stdio";document.querySelectorAll('[data-k=url]').forEach(x=>x.style.display=st?"none":"");document.querySelectorAll('[data-k=cmd]').forEach(x=>x.style.display=st?"":"none")};
+$("addform").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),key=(f.key||"").trim().toUpperCase(),body={id:f.id.trim(),label:f.label||f.id,type:f.type};
+ if(f.type=="stdio"){body.command=f.command;body.args=(f.args||"").split(/\s+/).filter(Boolean);if(key){body.env={[key]:"${"+key+"}"};body.secrets=[{key,label:"Token"}]}}
+ else{body.url=f.url;if(f.auth=="bearer"&&key){body.headers={Authorization:"Bearer ${"+key+"}"};body.secrets=[{key,label:"Token"}]}
+  if(f.auth=="basic"&&key){const em=key.replace(/_?(TOKEN|KEY)$/,"")+"_EMAIL";body.headers={Authorization:`Basic \${b64:${em}:${key}}`};body.secrets=[{key:em,label:"Email",secret:false},{key,label:"Token"}]}}
+ const r=await api("/api/connectors",body);if(r.error){$("addmsg").textContent=r.error;$("addmsg").className="msg bad";return}
+ e.target.reset();e.target.style.display="none";toast("Connector added. Now save its token.");loadConns()};
+init();
+</script></body></html>

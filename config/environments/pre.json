@@ -1,0 +1,4 @@
+{ "name": "pre", "enabled": true,
+  "mcpServers": {
+    "postgres": { "enabled": false, "command": "npx", "args": ["-y", "@crystaldba/postgres-mcp", "--access-mode=restricted"], "env": { "DATABASE_URI": "${PRE_POSTGRES_URL}" } }
+  } }
