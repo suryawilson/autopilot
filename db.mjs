@@ -155,3 +155,25 @@ export async function loadSessions() {
   return rows.map((r) => ({ ...r.meta, id: r.id, user: r.user_id, kind: r.kind, title: r.title, env: r.env, model: r.model, agent: r.agent, repo: r.repo,
     tone: r.tone, flow: r.flow, cost: r.cost, created: Number(r.created), updated: Number(r.updated), events: by.get(r.id) || [] }));
 }
+
+// ---- read-only data browser for admins (Setup → database). Secrets are masked, never sent to the browser.
+const HIDE = { users: ["pw"], invites: ["token_hash"], logins: ["token_hash"] };
+export async function tables() {
+  const t = await q(`select c.relname as name, c.reltuples::bigint as est from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relkind='r' order by c.relname`);
+  return Promise.all(t.map(async (x) => ({ name: x.name, rows: Number((await q(`select count(*)::int n from "${x.name}"`))[0].n),
+    columns: (await q("select column_name, data_type from information_schema.columns where table_schema='public' and table_name=$1 order by ordinal_position", [x.name]))
+      .map((c) => ({ name: c.column_name, type: c.data_type, hidden: (HIDE[x.name] || []).includes(c.column_name) })) })));
+}
+export async function rows(name, { offset = 0, limit = 50, search = "" } = {}) {
+  const known = (await q("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")).map((r) => r.table_name);
+  if (!known.includes(name)) throw new Error("unknown table");
+  const cols = (await q("select column_name from information_schema.columns where table_schema='public' and table_name=$1 order by ordinal_position", [name])).map((r) => r.column_name);
+  const show = cols.map((c) => (HIDE[name] || []).includes(c) ? `'••••••'::text as "${c}"` : `"${c}"`).join(", ");
+  const where = search ? `where (${cols.filter((c) => !(HIDE[name] || []).includes(c)).map((c) => `"${c}"::text ilike $3`).join(" or ")})` : "";
+  const order = cols.includes("created") ? `order by "created" desc` : cols.includes("seq") ? `order by 1, "seq"` : "";
+  const lim = Math.max(1, Math.min(200, Number(limit) || 50)), off = Math.max(0, Number(offset) || 0);
+  const params = [lim, off, ...(search ? [`%${search}%`] : [])];
+  const total = Number((await q(`select count(*)::int n from "${name}" ${where.replace(/\$3/g, "$1")}`, search ? [`%${search}%`] : []))[0].n);
+  return { columns: cols, total, rows: await q(`select ${show} from "${name}" ${where} ${order} limit $1 offset $2`, params) };
+}
