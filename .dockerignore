@@ -1,0 +1,15 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+.connectors.env
+secrets
+data
+backups
+workspace/repos
+workspace/work
+workspace/scratch
+workspace/docs/notes
+.idea
+*.bak

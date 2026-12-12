@@ -11,7 +11,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const CFG = "config/connectors.json", SECRETS = ".connectors.env";
+const CFG = "config/connectors.json", SECRETS = process.env.CONNECTORS_ENV_FILE || ".connectors.env";
 const ID = /^[a-z][a-z0-9_-]{1,30}$/, KEY = /^[A-Z][A-Z0-9_]{1,63}$/;
 // Tool names that change things. These are blocked even if someone ticks them in the allow list.
 const VERBS = new Set("create update delete remove write insert drop push merge edit add transition assign move post send upload set archive put patch replace rename execute exec run publish approve close reopen".split(" "));

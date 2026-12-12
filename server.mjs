@@ -8,6 +8,7 @@ import { execSync } from "node:child_process";
 import * as C from "./connectors.mjs";
 import * as RP from "./repos.mjs";
 import * as ST from "./studio.mjs";
+import * as DB from "./db.mjs";
 
 const WS = path.resolve(process.env.WORKSPACE_DIR || "workspace");
 const SCRATCH = path.join(WS, "scratch");
@@ -95,11 +96,23 @@ const makeGuard = (rules = {}, s) => async ({ tool_name: t, tool_input: i }) => 
 };
 // strip secrets from agent subprocess env (layer: no infra secrets for the agent)
 const cleanEnv = () => { const conn = C.secretKeys();
-  return Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(PRE_|PROD_|ADO_|DATABASE_)/.test(k) && !conn.has(k))); };
+  return Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(PRE_|PROD_|ADO_|DATABASE_|POSTGRES_|PG|ADMIN_SETUP|CLOUDFLARE_|SITE_ADDRESS)/.test(k) && !conn.has(k))); };
 
-// ---- sessions + run events (in-memory; swap for Postgres later) ----
+// ---- sessions + run events: in memory while running, kept in Postgres when DATABASE_URL is set ----
 const sessions = new Map();
+if (process.env.DATABASE_URL) {
+  await DB.connect();
+  for (const s of await DB.loadSessions()) {
+    if (s.status === "running") { s.status = "idle"; s.doing = ""; s.interrupted = true; }   // the run died with the old process
+    sessions.set(s.id, { ...s, clients: new Set(), pending: new Map() });
+  }
+  console.log(`Postgres connected: ${sessions.size} tasks and chats loaded`);
+}
+// Writes for one session go out in order (its row first, then events) without slowing the run down.
+const persist = (s, f) => { if (!DB.on()) return; s.dbq = (s.dbq || Promise.resolve()).then(f).catch((e) => console.error(`db: ${e.message}`)); };
+const SAVE_ON = new Set(["user", "result", "status", "error"]);
 const emit = (s, e) => { e.seq = s.events.length; e.ts = Date.now(); s.events.push(e); s.clients.forEach((r) => send(r, e));
+  persist(s, () => DB.saveEvent(s.id, e)); if (SAVE_ON.has(e.type)) persist(s, () => DB.saveSession(s));
   s.updated = e.ts; if (e.type === "tool_use") { s.steps = (s.steps || 0) + 1; s.doing = e.name.replace(/^mcp__/, "").replace("__", " · "); }
   if (e.type === "text") { s.lastText = e.text; s.doing = "Writing"; } if (e.type === "approval") s.doing = "Waiting for your approval"; };
 const TONES = { engineer: "Tone: write like a senior engineer to another engineer: precise, technical, cite evidence.",
@@ -191,15 +204,66 @@ async function run(s, prompt, files = []) {
 
 // ---- HTTP ----
 const app = express(); app.use(express.json({ limit: "15mb" }));
+if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : process.env.TRUST_PROXY);   // behind Caddy / a tunnel
 // Local tool with no login yet: refuse cross-site writes (a web page in your browser POSTing to localhost).
 app.use((q, r, n) => { if (q.method === "GET") return n(); const o = q.get("origin");
   if (o && new URL(o).host !== q.get("host")) return r.status(403).json({ error: "cross-origin request refused" });
   if (!q.is("application/json")) return r.status(415).json({ error: "JSON only" }); n(); });
+const safe = (f) => async (q, r) => { try { r.json((await f(q, r)) ?? { ok: true }); } catch (e) { r.status(400).json({ error: String(e.message || e) }); } };
 app.use(express.static("public", { setHeaders: (r) => r.setHeader("Cache-Control", "no-cache") }));
+
+// ---- sign-in and invites. AUTH_MODE=password (default with a database) or none (one person on this computer).
+const AUTH = process.env.AUTH_MODE || (DB.on() ? "password" : "none");
+if (AUTH === "password" && !DB.on()) throw new Error("AUTH_MODE=password needs DATABASE_URL");
+// The very first admin needs this code, printed in the server log, so a stranger who finds the URL first can't take over.
+const SETUP_CODE = process.env.ADMIN_SETUP_CODE || randomUUID().slice(0, 8);
+if (AUTH === "password" && !(await DB.userCount())) console.log(`\nNo admin yet. Open Autopilot and create one with setup code: ${SETUP_CODE}\n`);
+const COOKIE = "ap_sid";
+const cookie = (q) => Object.fromEntries((q.get("cookie") || "").split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf("="); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }))[COOKIE];
+const setCookie = (q, r, t, age) => r.setHeader("Set-Cookie", `${COOKIE}=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${q.secure ? "; Secure" : ""}`);
+const tries = new Map();   // simple brute-force brake: 8 failed sign-ins per IP per 15 minutes
+const brake = (q) => { const k = q.ip, now = Date.now(), t = (tries.get(k) || []).filter((x) => now - x < 15 * 60e3); tries.set(k, t);
+  if (t.length >= 8) throw new Error("too many attempts; wait 15 minutes"); return () => t.push(now); };
+app.get("/api/auth/state", async (q, r) => {
+  if (AUTH === "none") return r.json({ mode: "none" });
+  const user = await DB.whoami(cookie(q));
+  r.json({ mode: AUTH, user, needsSetup: !user && !(await DB.userCount()) });
+});
+app.post("/api/auth/setup", safe(async (q, r) => { const fail = brake(q);
+  if (String(q.body.code || "").trim() !== SETUP_CODE) { fail(); throw new Error("wrong setup code (it is printed in the server log)"); }
+  await DB.createFirstAdmin(q.body); setCookie(q, r, await DB.login(q.body.email, q.body.password), 30 * 86400); }));
+app.post("/api/auth/login", safe(async (q, r) => { const fail = brake(q);
+  try { setCookie(q, r, await DB.login(q.body.email, q.body.password), 30 * 86400); } catch (e) { fail(); throw e; } }));
+app.post("/api/auth/logout", safe(async (q, r) => { await DB.logout(cookie(q)); setCookie(q, r, "", 0); }));
+app.post("/api/auth/invite", safe(async (q) => { const i = await DB.peekInvite(String(q.body.token || "")); if (!i) throw new Error("this invite link is no longer valid; ask for a new one"); return i; }));
+app.post("/api/auth/accept", safe(async (q, r) => { const fail = brake(q);
+  try { setCookie(q, r, await DB.acceptInvite(String(q.body.token || ""), q.body), 30 * 86400); } catch (e) { fail(); throw e; } }));
+// Everything else under /api needs a signed-in person. Admin-only: connections, repos, secrets, people.
+const ADMIN_ONLY = [/^\/api\/(connectors|repos|catalog)\b.*/, /^\/api\/(secrets|monitor|users|invites)\b/];
+app.use("/api", async (q, r, n) => {
+  if (AUTH === "none") { q.user = null; return n(); }
+  const u = await DB.whoami(cookie(q)).catch(() => null); if (!u) return r.status(401).json({ error: "sign in first" });
+  q.user = u;
+  const full = "/api" + q.path, writes = q.method !== "GET";
+  if (u.role !== "admin" && ADMIN_ONLY.some((re) => re.test(full)) && (writes || /^\/api\/(secrets|monitor|users|invites)/.test(full)))
+    return r.status(403).json({ error: "only an admin can do that" });
+  n();
+});
+// Who can see a task or chat: its owner; flow runs (no owner) and everything when sign-in is off are visible to all; admins see flows.
+const canSee = (q, s) => !q.user || s.user === q.user.id || (!s.user && (q.user.role === "admin" || s.flow));
+const canApprove = (q, s) => !q.user || s.user === q.user.id || (!s.user && q.user.role === "admin");   // flow runs: admins approve
+const mine = (q) => [...sessions.values()].filter((s) => canSee(q, s));
+app.get("/api/users", safe(async () => DB.users()));
+app.post("/api/users/:id", safe(async (q) => { if (q.body.role) await DB.setRole(q.params.id, q.body.role, q.user.id);
+  if (q.body.disabled !== undefined) await DB.setDisabled(q.params.id, q.body.disabled, q.user.id); }));
+app.get("/api/invites", safe(async () => DB.invites()));
+app.post("/api/invites", safe(async (q) => { const t = await DB.invite(q.body.email, q.body.role, q.user.id);
+  const base = (process.env.PUBLIC_URL || `${q.protocol}://${q.get("host")}`).replace(/\/$/, "");
+  return { link: `${base}/#invite=${t}` }; }));
+app.post("/api/invites/:id/revoke", safe(async (q) => DB.revokeInvite(q.params.id)));
 const BOOT = randomUUID();
 const USER = process.env.AUTOPILOT_USER || (() => { try { return execSync("id -F", { encoding: "utf8" }).trim().split(" ")[0]; } catch { return ""; } })();
 const envNames = () => Object.values(ENVS).filter((e) => e.enabled).map((e) => e.name);
-const safe = (f) => async (q, r) => { try { r.json((await f(q)) ?? { ok: true }); } catch (e) { r.status(400).json({ error: String(e.message || e) }); } };
 app.get("/api/connectors", (_, r) => r.json({ envs: Object.values(ENVS).map(({ name, enabled }) => ({ name, enabled })), connectors: C.list() }));
 app.post("/api/connectors", safe((q) => ({ id: C.add(q.body) })));
 app.post("/api/connectors/:id", safe((q) => C.update(q.params.id, q.body, envNames())));
@@ -260,7 +324,7 @@ app.get("/api/skills", (_, r) => r.json(ST.skills(WS)));
 app.post("/api/skills", safe((q) => ({ name: ST.saveSkill(WS, q.body, ST.you(USER).name) })));
 app.post("/api/skills/:name/delete", safe((q) => ST.deleteSkill(WS, q.params.name)));
 app.get("/api/agent-stats", (_, r) => r.json(ST.agentStats()));
-app.get("/api/you", (_, r) => r.json({ ...ST.you(USER), role: "admin" }));
+app.get("/api/you", (q, r) => r.json({ ...ST.you(USER), ...(q.user ? { name: q.user.name, email: q.user.email, role: q.user.role } : { role: "admin" }), auth: AUTH }));
 app.post("/api/you", safe((q) => ST.saveYou(q.body)));
 app.get("/api/usage", (_, r) => r.json(ST.usage()));
 app.get("/api/secrets", (_, r) => { const sec = C.readSecrets();
@@ -270,12 +334,12 @@ app.get("/api/secrets", (_, r) => { const sec = C.readSecrets();
 app.get("/api/monitor", (_, r) => r.json({ uptime: process.uptime(), pid: process.pid, node: process.version, rssMB: Math.round(process.memoryUsage().rss / 1048576),
   sessions: sessions.size, running: [...sessions.values()].filter((s) => s.status === "running").map(({ id, title, doing, runStart }) => ({ id, title, doing, runStart })),
   workspace: WS, worktrees: fs.existsSync(path.join(WS, "work")) ? fs.readdirSync(path.join(WS, "work")).length : 0, flows: Object.keys(ST.flows()).length }));
-app.get("/api/health", (_, r) => r.json({ ok: true, envs: Object.values(ENVS).map(({ name, enabled }) => ({ name, enabled })), models: MODELS, version: "0.3.0", boot: BOOT, user: ST.you(USER).name, running: [...sessions.values()].filter((s) => s.status === "running").length, approvals: [...sessions.values()].reduce((n, s) => n + s.pending.size, 0) }));
-app.get("/api/sessions", (_, r) => r.json([...sessions.values()].map(({ id, title, env, status, model, created, cost, kind, tone, steps, doing, runStart, updated, lastText, agent, repo, flow, wt }) =>
+app.get("/api/health", (q, r) => r.json({ ok: true, envs: Object.values(ENVS).map(({ name, enabled }) => ({ name, enabled })), models: MODELS, version: "0.4.0", boot: BOOT, user: q.user?.name || ST.you(USER).name, db: DB.on(), auth: AUTH, running: mine(q).filter((s) => s.status === "running").length, approvals: mine(q).reduce((n, s) => n + s.pending.size, 0) }));
+app.get("/api/sessions", (q, r) => r.json(mine(q).map(({ id, title, env, status, model, created, cost, kind, tone, steps, doing, runStart, updated, lastText, agent, repo, flow, wt }) =>
   ({ id, title, env, status, model, created, cost, kind, tone, steps, doing, runStart, updated, agent, repo, flow, branch: wt?.branch, outcome: (lastText || "").split(/\n/).find((l) => l.trim())?.replace(/[*`#]/g, "").replace(/^(.{20,}?[.!?])\s.*$/, "$1").slice(0, 140) || "" })).reverse()));
 app.post("/api/sessions", (q, r) => {
   const env = q.body.env || "pre"; if (!ENVS[env]?.enabled) return r.status(400).json({ error: "environment disabled" });
-  const s = newSession({ ...q.body, env }); if (s.error) return r.status(400).json(s); r.json({ id: s.id });
+  const s = newSession({ ...q.body, env, user: q.user?.id }); if (s.error) return r.status(400).json(s); r.json({ id: s.id });
 });
 function newSession(b) {
   const ag = ST.agents()[b.agent] || ST.agents().autopilot, agent = ST.agents()[b.agent] ? b.agent : "autopilot";
@@ -283,11 +347,11 @@ function newSession(b) {
   if (repo && !RP.readRepos()[repo]) return { error: `unknown repo ${repo}` };
   const tone = TONES[b.tone] ? b.tone : TONES[ag.tone] ? ag.tone : "engineer";
   const s = { id: randomUUID(), title: b.title || "New investigation", env: b.env, model: b.model || ag.model || process.env.MODEL || MODELS[0], events: [], clients: new Set(),
-    status: "idle", created: Date.now(), pending: new Map(), kind, tone, agent, repo, flow: b.flow || "" };
-  sessions.set(s.id, s); return s;
+    status: "idle", created: Date.now(), pending: new Map(), kind, tone, agent, repo, flow: b.flow || "", user: b.user || null };
+  sessions.set(s.id, s); persist(s, () => DB.saveSession(s)); return s;
 }
 app.post("/api/sessions/:id/messages", (q, r) => {
-  const s = sessions.get(q.params.id); if (!s) return r.sendStatus(404); if (s.status === "running") return r.status(409).json({ error: "busy" });
+  const s = sessions.get(q.params.id); if (!s || !canSee(q, s)) return r.sendStatus(404); if (s.status === "running") return r.status(409).json({ error: "busy" });
   if (q.body.model) s.model = q.body.model;
   let files; try { files = attachments(q.body.files); } catch (e) { return r.status(400).json({ error: e.message }); }
   const text = String(q.body.text || "").trim() || (files.length ? "Please look at the attached file" + (files.length > 1 ? "s." : ".") : "");
@@ -296,13 +360,13 @@ app.post("/api/sessions/:id/messages", (q, r) => {
   run(s, text, files); r.json({ ok: true });
 });
 app.post("/api/sessions/:id/approvals/:aid", (q, r) => {
-  const p = sessions.get(q.params.id)?.pending.get(q.params.aid); if (!p) return r.status(404).json({ error: "already answered" });
+  const ss = sessions.get(q.params.id), p = ss && canApprove(q, ss) ? ss.pending.get(q.params.aid) : null; if (!p) return r.status(404).json({ error: "already answered" });
   p.done(q.body.allow === true, "you"); r.json({ ok: true });
 });
-app.get("/api/approvals", (_, r) => r.json([...sessions.values()].flatMap((s) => [...s.pending].map(([aid, p]) =>
+app.get("/api/approvals", (q, r) => r.json(mine(q).filter((s) => canApprove(q, s)).flatMap((s) => [...s.pending].map(([aid, p]) =>
   ({ aid, session: s.id, title: s.title, tool: p.tool, input: p.input, ts: p.ts })))));
 app.get("/api/sessions/:id/stream", (q, r) => {
-  const s = sessions.get(q.params.id); if (!s) return r.sendStatus(404);
+  const s = sessions.get(q.params.id); if (!s || !canSee(q, s)) return r.sendStatus(404);
   r.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" }); r.flushHeaders();
   const after = Number(q.get("last-event-id") ?? q.query.after ?? -1);       // replay after reconnect
   s.events.filter((e) => e.seq > after).forEach((e) => send(r, e)); s.clients.add(r);
@@ -323,4 +387,4 @@ function runFlow(id) {
   ST.logFlowRun({ flow: id, session: s.id, start: Date.now(), status: "running" }); return s.id;
 }
 setInterval(() => { for (const [id, f] of Object.entries(ST.flows())) if (ST.due(f)) { try { runFlow(id); console.log(`flow ${id} started`); } catch (e) { console.log(`flow ${id}: ${e.message}`); } } }, 30e3);
-app.listen(process.env.PORT || 4747, process.env.HOST || "127.0.0.1", () => console.log(`Autopilot proto on http://localhost:${process.env.PORT || 4747}  workspace=${WS}`));
+app.listen(process.env.PORT || 4747, process.env.HOST || "127.0.0.1", () => console.log(`Autopilot on http://localhost:${process.env.PORT || 4747}  workspace=${WS}  db=${DB.on() ? "postgres" : "off"}  sign-in=${AUTH}`));

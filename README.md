@@ -27,3 +27,13 @@ The server listens on 127.0.0.1 only and refuses cross-site POSTs (there's no lo
 - **Setup**: skills (`workspace/skills/<name>/SKILL.md`), connections + repos, secrets (status only), memory, you, usage (`data/usage.json`), appearance, admin.
 
 Prototype shortcuts: in-memory sessions (lost on restart), no auth, single pod.
+
+## Database, sign-in and invites
+
+Set `DATABASE_URL` and Autopilot keeps every task and chat, with its full history, in Postgres (tables are created on start by `db.mjs`), and turns on sign-in:
+the first admin is created in the browser with the setup code printed in the server log (or `ADMIN_SETUP_CODE`), then admins invite people from **Setup → people** (one-time links, 7 days).
+Members see only their own tasks and chats; admins also manage connections, repos, secrets and people. Without `DATABASE_URL` it runs as a single-person local tool, as before.
+
+## Deploy for free
+
+See [DEPLOY.md](DEPLOY.md): Oracle Cloud Always Free ARM server, Docker Compose with Autopilot + Postgres on the same machine, free HTTPS via Caddy and sslip.io, nightly backups.

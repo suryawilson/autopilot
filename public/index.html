@@ -146,6 +146,8 @@ nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;backgroun
 .agrules{margin-top:14px}.agrules summary{cursor:pointer;font-weight:600}.agrules pre{white-space:pre-wrap;font:12px/1.55 var(--mono);color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:480px;overflow:auto;margin-top:10px}
 .agrow b.nm{cursor:pointer}.agrow b.nm:hover{text-decoration:underline}
 .grp2{display:flex;align-items:baseline;gap:8px;margin:26px 0 4px;border-bottom:1px solid var(--line2);padding-bottom:8px}.grp2 b{font-size:17px}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center}
+.gbox{width:min(380px,92vw);display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line2);border-radius:18px;background:var(--card)}.gbox h1{font-size:22px;margin:6px 0 0}.gbox p{margin:0}
 .modal{position:fixed;inset:0;background:rgba(3,8,18,.6);display:none;place-items:center;z-index:20}.modal.on{display:grid}
 .mbox{width:min(720px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
 .mh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.mh b{flex:1;font-size:18px}.mb{padding:16px 18px;overflow:auto}.mb input,.mb select{width:100%}.mb .small{margin:12px 0 6px}
@@ -233,7 +235,7 @@ html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--car
 
 <section class="view" id="v-setup">
  <aside class="snav"><div class="snh"><b>Setup</b><div class="mut">One place, entered once.</div></div>
-  <div id="setupnav"><button data-s="skills">skills</button><button data-s="connections">connections</button><button data-s="secrets">secrets</button><button data-s="memory">memory</button><button data-s="you">you</button><button data-s="usage">usage</button><button data-s="appearance">appearance</button><button data-s="admin">admin</button></div></aside>
+  <div id="setupnav"><button data-s="skills">skills</button><button data-s="connections">connections</button><button data-s="secrets">secrets</button><button data-s="memory">memory</button><button data-s="you">you</button><button data-s="usage">usage</button><button data-s="appearance">appearance</button><button data-s="people" id="snpeople" style="display:none">people</button><button data-s="admin">admin</button></div></aside>
  <div class="smain"><div class="crumb"><span class="small">SETUP /</span> <b id="scrumb">Skills</b></div><div class="page">
 
   <div id="sv-skills">
@@ -300,6 +302,10 @@ html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--car
 
   <div id="sv-appearance"><h1>Appearance</h1><p class="lead">Applies on this computer.</p><div class="themes" id="themes2"></div></div>
 
+  <div id="sv-people"><h1>People</h1><p class="lead">Invite people to this Autopilot. Each invite is a link that works once, for 7 days. Members run their own tasks and chats; admins also manage connections, repos, secrets and people.</p>
+   <form class="card row" id="invform" style="gap:10px;align-items:flex-end"><label class="f" style="flex:1">Email<input name="email" type="email" required placeholder="name@company.com"></label>
+    <label class="f">Role<select name="role"><option value="member">member</option><option value="admin">admin</option></select></label><button class="btn p">Create invite link</button></form>
+   <div id="invlink"></div><div id="peoplebox"></div></div>
   <div id="sv-admin"><h1>Admin</h1><p class="lead">Environments, guards and this server.</p><div id="adminbox"></div></div>
  </div></div>
 </section>
@@ -355,11 +361,17 @@ html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--car
    <label class="f">When<select name="type" id="fltype"><option value="weekdays">Weekdays at…</option><option value="daily">Every day at…</option><option value="hourly">Every hour at minute…</option><option value="manual">Only when I click Run</option></select></label>
    <label class="f" id="fltimewrap">Time<input name="time" id="fltime" type="time" value="09:00"></label><label class="f" id="flminwrap" style="display:none">Minute<input name="minute" type="number" min="0" max="59" value="0"></label></div>
  </div><div class="mf"><span class="msg" id="flmsg"></span><button class="btn p">Save flow</button></div></form></div></div>
-<div class="avmenu" id="avmenu"><div class="small" id="avwho">SIGNED IN AS</div><div class="small" style="color:var(--ok)">ADMIN</div>
+<div id="gate" style="display:none"><form class="gbox" id="gform"><img src="/logo-mark.svg" width="44" alt=""><h1 id="gtitle">Sign in to Autopilot</h1><p class="mut" id="glead"></p>
+ <label class="f gcode">Setup code<input name="code" autocomplete="off" placeholder="from the server log"></label>
+ <label class="f gname">Your name<input name="name" autocomplete="name"></label>
+ <label class="f gmail">Email<input name="email" type="email" autocomplete="email"></label>
+ <label class="f">Password<input name="password" type="password" autocomplete="current-password" minlength="10"></label>
+ <button class="btn p" id="gbtn">Sign in</button><span class="msg" id="gmsg"></span></form></div>
+<div class="avmenu" id="avmenu"><div class="small" id="avwho">SIGNED IN AS</div><div class="small" style="color:var(--ok)" id="avrole">ADMIN</div>
  <a data-m="you">👤 <span><b>You</b><br><span class="mut mono">Name, model and tone</span></span></a>
  <div class="small" style="margin-top:6px">APPEARANCE</div><div class="themes" id="themes"></div><a data-m="appearance" class="mut" style="font-size:13px">More appearance options →</a><hr>
  <a data-m="monitor">◔ <span><b>Monitor</b><br><span class="mut mono">Server, runs and this computer</span></span></a><hr>
- <a data-m="signout">⇥ <span><b>Sign out</b><br><span class="mut mono">No sign-in yet: comes with invites</span></span></a></div>
+ <a data-m="signout">⇥ <span><b>Sign out</b><br><span class="mut mono" id="avout">End this sign-in</span></span></a></div>
 
 <script>
 const $=id=>document.getElementById(id),TAG={Bash:"SH",Read:"FS",Glob:"FS",Grep:"GR",Write:"WR",Edit:"WR"};
@@ -557,7 +569,19 @@ $("addform").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(ne
   if(f.auth=="basic"&&key){const em=key.replace(/_?(TOKEN|KEY)$/,"")+"_EMAIL";body.headers={Authorization:`Basic \${b64:${em}:${key}}`};body.secrets=[{key:em,label:"Email",secret:false},{key,label:"Token"}]}}
  const r=await api("/api/connectors",body);if(r.error){$("addmsg").textContent=r.error;$("addmsg").className="msg bad";return}
  e.target.reset();e.target.style.display="none";toast("Connector added. Now save its token.");loadConns()};
-init();
+let AUTHST={mode:"none"};
+async function gate(){AUTHST=await api("/api/auth/state");if(!AUTHST.mode)AUTHST={mode:"none"};const inv=(location.hash.match(/invite=([\w-]+)/)||[])[1];
+ if(AUTHST.mode=="none"||AUTHST.user&&!inv){if(AUTHST.user){$("snpeople").style.display=AUTHST.user.role=="admin"?"":"none";$("avrole").textContent=AUTHST.user.role.toUpperCase()}else $("avout").textContent="Sign-in is off on this computer";$("gate").style.display="none";return init()}
+ const f=$("gform"),show=(c,on)=>f.querySelector(c).style.display=on?"":"none";let mode="login",token=null;
+ if(inv){const r=await post("/api/auth/invite",{token:inv});if(r.error){$("gtitle").textContent="This invite can't be used";$("glead").textContent=r.error+(AUTHST.user?" You are already signed in.":"");}
+  else{mode="accept";token=inv;$("gtitle").textContent="Join Autopilot";$("glead").textContent=`You were invited as ${r.role}. Choose your name and a password.`;f.email.value=r.email;f.email.readOnly=true}}
+ else if(AUTHST.needsSetup){mode="setup";$("gtitle").textContent="Create the first admin";$("glead").textContent="Nobody has an account yet. Enter the setup code from the server log, then your details."}
+ show(".gcode",mode=="setup");show(".gname",mode!="login");$("gbtn").textContent={login:"Sign in",setup:"Create admin and sign in",accept:"Join"}[mode];
+ f.password.autocomplete=mode=="login"?"current-password":"new-password";$("gate").style.display="";
+ f.onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(f));b.email=f.email.value;if(token)b.token=token;
+  const r=await post({login:"/api/auth/login",setup:"/api/auth/setup",accept:"/api/auth/accept"}[mode],b);if(r.error)return setMsg("gmsg",r.error,false);
+  history.replaceState(null,"",location.pathname);location.reload()}}
+gate();
 </script>
 <script>
 /* ---------- setup, agents, flows, apps, avatar ---------- */
@@ -580,12 +604,24 @@ const THEMES=[["system","System"],["light","Light"],["dark","Dark"],["contrast",
 function applyTheme(t){t=t||"system";const eff=t=="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.dataset.theme=eff=="dark"?"":eff;
  ["themes","themes2"].forEach(id=>{$(id).innerHTML=THEMES.map(([k,l])=>`<button type="button" data-t="${k}" class="${k==t?"on":""}">${l}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=async()=>{YOU.theme=b.dataset.t;applyTheme(b.dataset.t);await post("/api/you",{theme:b.dataset.t})})})}
 $("avatar").onclick=e=>{e.stopPropagation();$("avmenu").classList.toggle("on")};document.addEventListener("click",e=>{if(!e.target.closest("#avmenu"))$("avmenu").classList.remove("on")});
-$("avmenu").onclick=e=>{const a=e.target.closest("[data-m]");if(!a)return;const m=a.dataset.m;$("avmenu").classList.remove("on");
- if(m=="signout")return toast("There's no sign-in yet. It comes with invites.");go("setup");setupTab(m=="monitor"?"admin":m)};
+$("avmenu").onclick=async e=>{const a=e.target.closest("[data-m]");if(!a)return;const m=a.dataset.m;$("avmenu").classList.remove("on");
+ if(m=="signout"){if(AUTHST.mode=="none")return toast("Sign-in is off on this computer: Autopilot runs without a database.");await post("/api/auth/logout",{});location.hash="";location.reload();return}go("setup");setupTab(m=="monitor"?"admin":m)};
 /* ---- setup */
-const STITLE={skills:"Skills",connections:"Connections",secrets:"Secrets",memory:"Memory",you:"You",usage:"Usage",appearance:"Appearance",admin:"Admin"};
+const STITLE={skills:"Skills",connections:"Connections",secrets:"Secrets",memory:"Memory",you:"You",usage:"Usage",appearance:"Appearance",people:"People",admin:"Admin"};
 function setupTab(t){setupTab.cur=t;document.querySelectorAll("#setupnav button").forEach(b=>b.classList.toggle("on",b.dataset.s==t));Object.keys(STITLE).forEach(x=>$("sv-"+x).style.display=x==t?"":"none");$("scrumb").textContent=STITLE[t];
- ({skills:loadSkills,connections:()=>{loadConns();loadRepos()},secrets:loadSecrets,memory:loadKb,you:loadYou,usage:loadUsage,appearance:()=>applyTheme(YOU.theme),admin:loadAdmin})[t]()}
+ ({skills:loadSkills,connections:()=>{loadConns();loadRepos()},secrets:loadSecrets,memory:loadKb,you:loadYou,usage:loadUsage,appearance:()=>applyTheme(YOU.theme),people:loadPeople,admin:loadAdmin})[t]()}
+async function loadPeople(){const [u,i]=await Promise.all([api("/api/users"),api("/api/invites")]);if(u.error){$("peoplebox").innerHTML=`<p class="mut">${esc(u.error)}</p>`;return}
+ const me=AUTHST.user||{};
+ $("peoplebox").innerHTML=`<div class="card"><div class="small">PEOPLE · ${u.length}</div>${u.map(x=>`<div class="tool" style="grid-template-columns:1fr auto auto auto"><div><div class="n">${esc(x.name)}${x.id==me.id?" (you)":""}</div><div class="ds">${esc(x.email)} · ${x.lastSeen?"seen "+ago(x.lastSeen):"never signed in"}${x.disabled?" · disabled":""}</div></div>
+  <select data-role="${x.id}" ${x.id==me.id?"disabled":""}><option ${x.role=="member"?"selected":""}>member</option><option ${x.role=="admin"?"selected":""}>admin</option></select>
+  ${x.id==me.id?"<span></span>":`<button class="btn ${x.disabled?"":"d"}" data-dis="${x.id}" data-v="${x.disabled?0:1}">${x.disabled?"Enable":"Disable"}</button>`}<span></span></div>`).join("")}</div>
+ <div class="card"><div class="small">INVITES</div>${i.length?i.map(x=>`<div class="tool" style="grid-template-columns:1fr auto auto"><div><div class="n">${esc(x.email)}</div><div class="ds">${x.role} · by ${esc(x.by||"?")} · ${ago(x.created)}</div></div><span class="hint">${x.status}</span>${x.status=="pending"?`<button class="btn" data-rev="${x.id}">Revoke</button>`:"<span></span>"}</div>`).join(""):'<p class="mut">No invites yet.</p>'}</div>`;
+ $("peoplebox").querySelectorAll("[data-role]").forEach(e=>e.onchange=async()=>{const r=await post(`/api/users/${e.dataset.role}`,{role:e.value});if(r.error)toast(r.error);loadPeople()});
+ $("peoplebox").querySelectorAll("[data-dis]").forEach(e=>e.onclick=async()=>{const r=await post(`/api/users/${e.dataset.dis}`,{disabled:e.dataset.v=="1"});if(r.error)toast(r.error);loadPeople()});
+ $("peoplebox").querySelectorAll("[data-rev]").forEach(e=>e.onclick=async()=>{await post(`/api/invites/${e.dataset.rev}/revoke`,{});loadPeople()})}
+$("invform").onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));const r=await post("/api/invites",b);
+ if(r.error)return toast(r.error);e.target.reset();$("invlink").innerHTML=`<div class="card"><div class="small">SEND THIS LINK TO ${esc(b.email.toUpperCase())}</div><p class="mut">It works once, for 7 days. Anyone with the link can join as ${esc(b.role)}, so send it only to them.</p><div class="row"><input readonly value="${esc(r.link)}" style="flex:1" id="invl"><button class="btn" id="invcopy">Copy</button></div></div>`;
+ $("invcopy").onclick=()=>{navigator.clipboard.writeText(r.link);toast("Link copied")};loadPeople()};
 document.querySelectorAll("#setupnav button").forEach(b=>b.onclick=()=>setupTab(b.dataset.s));
 async function loadSkills(){SKILLS=await api("/api/skills");$("skcount").textContent=SKILLS.length;drawSkills()}
 function drawSkills(){const q=$("skq").value.toLowerCase(),l=SKILLS.filter(k=>!q||(k.name+k.purpose+k.author).toLowerCase().includes(q));
