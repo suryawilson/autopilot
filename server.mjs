@@ -206,7 +206,7 @@ async function run(s, prompt, files = []) {
 const app = express(); app.use(express.json({ limit: "15mb" }));
 if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : process.env.TRUST_PROXY);   // behind Caddy / a tunnel
 // Local tool with no login yet: refuse cross-site writes (a web page in your browser POSTing to localhost).
-app.use((q, r, n) => { if (q.method === "GET") return n(); const o = q.get("origin");
+app.use((q, r, n) => { if (q.method === "GET" || q.method === "HEAD") return n(); const o = q.get("origin");
   if (o && new URL(o).host !== q.get("host")) return r.status(403).json({ error: "cross-origin request refused" });
   if (!q.is("application/json")) return r.status(415).json({ error: "JSON only" }); n(); });
 const safe = (f) => async (q, r) => { try { r.json((await f(q, r)) ?? { ok: true }); } catch (e) { r.status(400).json({ error: String(e.message || e) }); } };
@@ -258,7 +258,8 @@ app.post("/api/users/:id", safe(async (q) => { if (q.body.role) await DB.setRole
   if (q.body.disabled !== undefined) await DB.setDisabled(q.params.id, q.body.disabled, q.user.id); }));
 app.get("/api/invites", safe(async () => DB.invites()));
 app.post("/api/invites", safe(async (q) => { const t = await DB.invite(q.body.email, q.body.role, q.user.id);
-  const base = (process.env.PUBLIC_URL || `${q.protocol}://${q.get("host")}`).replace(/\/$/, "");
+  const tunnel = (() => { try { return fs.readFileSync("data/public-url", "utf8").trim(); } catch { return ""; } })();   // written by start.sh
+  const base = (process.env.PUBLIC_URL || tunnel || `${q.protocol}://${q.get("host")}`).replace(/\/$/, "");
   return { link: `${base}/#invite=${t}` }; }));
 app.post("/api/invites/:id/revoke", safe(async (q) => DB.revokeInvite(q.params.id)));
 const BOOT = randomUUID();
