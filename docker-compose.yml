@@ -1,0 +1,67 @@
+# Autopilot + its Postgres + HTTPS on one server (made for an Oracle Cloud Always Free ARM VM).
+# Start:   docker compose up -d --build        Logs:  docker compose logs -f app
+# Everything that must survive lives in ./config ./workspace ./data ./secrets and the pgdata volume.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: autopilot
+      POSTGRES_DB: autopilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autopilot -d autopilot"]
+      interval: 10s
+      retries: 10
+    # No ports: only the app can reach the database.
+
+  app:
+    build: .
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://autopilot:${POSTGRES_PASSWORD}@db:5432/autopilot
+      PUBLIC_URL: https://${SITE_ADDRESS}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config
+      - ./workspace:/app/workspace
+      - ./data:/app/data
+      - ./secrets:/app/secrets
+    # No ports: Caddy talks to it on the internal network.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  # Optional instead of Caddy, if you own a domain on Cloudflare: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

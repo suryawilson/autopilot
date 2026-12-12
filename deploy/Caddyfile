@@ -1,0 +1,14 @@
+# Free HTTPS from Let's Encrypt. SITE_ADDRESS is your domain, or <your-ip-with-dashes>.sslip.io if you have none.
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy app:4747 {
+		# server-sent events (live task updates) must not be buffered
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+}
