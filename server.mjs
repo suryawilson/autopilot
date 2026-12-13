@@ -206,7 +206,7 @@ async function run(s, prompt, files = []) {
 const app = express(); app.use(express.json({ limit: "15mb" }));
 if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : process.env.TRUST_PROXY);   // behind Caddy / a tunnel
 // Local tool with no login yet: refuse cross-site writes (a web page in your browser POSTing to localhost).
-app.use((q, r, n) => { if (q.method === "GET") return n(); const o = q.get("origin");
+app.use((q, r, n) => { if (q.method === "GET" || q.method === "HEAD") return n(); const o = q.get("origin");
   if (o && new URL(o).host !== q.get("host")) return r.status(403).json({ error: "cross-origin request refused" });
   if (!q.is("application/json")) return r.status(415).json({ error: "JSON only" }); n(); });
 const safe = (f) => async (q, r) => { try { r.json((await f(q, r)) ?? { ok: true }); } catch (e) { r.status(400).json({ error: String(e.message || e) }); } };
@@ -239,13 +239,13 @@ app.post("/api/auth/invite", safe(async (q) => { const i = await DB.peekInvite(S
 app.post("/api/auth/accept", safe(async (q, r) => { const fail = brake(q);
   try { setCookie(q, r, await DB.acceptInvite(String(q.body.token || ""), q.body), 30 * 86400); } catch (e) { fail(); throw e; } }));
 // Everything else under /api needs a signed-in person. Admin-only: connections, repos, secrets, people.
-const ADMIN_ONLY = [/^\/api\/(connectors|repos|catalog)\b.*/, /^\/api\/(secrets|monitor|users|invites)\b/];
+const ADMIN_ONLY = [/^\/api\/(connectors|repos|catalog)\b.*/, /^\/api\/(secrets|monitor|users|invites|db)\b/];
 app.use("/api", async (q, r, n) => {
   if (AUTH === "none") { q.user = null; return n(); }
   const u = await DB.whoami(cookie(q)).catch(() => null); if (!u) return r.status(401).json({ error: "sign in first" });
   q.user = u;
   const full = "/api" + q.path, writes = q.method !== "GET";
-  if (u.role !== "admin" && ADMIN_ONLY.some((re) => re.test(full)) && (writes || /^\/api\/(secrets|monitor|users|invites)/.test(full)))
+  if (u.role !== "admin" && ADMIN_ONLY.some((re) => re.test(full)) && (writes || /^\/api\/(secrets|monitor|users|invites|db)/.test(full)))
     return r.status(403).json({ error: "only an admin can do that" });
   n();
 });
@@ -257,8 +257,11 @@ app.get("/api/users", safe(async () => DB.users()));
 app.post("/api/users/:id", safe(async (q) => { if (q.body.role) await DB.setRole(q.params.id, q.body.role, q.user.id);
   if (q.body.disabled !== undefined) await DB.setDisabled(q.params.id, q.body.disabled, q.user.id); }));
 app.get("/api/invites", safe(async () => DB.invites()));
+app.get("/api/db/tables", safe(async () => { if (!DB.on()) throw new Error("no database: set DATABASE_URL"); return DB.tables(); }));
+app.get("/api/db/tables/:name", safe(async (q) => { if (!DB.on()) throw new Error("no database"); return DB.rows(q.params.name, q.query); }));
 app.post("/api/invites", safe(async (q) => { const t = await DB.invite(q.body.email, q.body.role, q.user.id);
-  const base = (process.env.PUBLIC_URL || `${q.protocol}://${q.get("host")}`).replace(/\/$/, "");
+  const tunnel = (() => { try { return fs.readFileSync("data/public-url", "utf8").trim(); } catch { return ""; } })();   // written by start.sh
+  const base = (process.env.PUBLIC_URL || tunnel || `${q.protocol}://${q.get("host")}`).replace(/\/$/, "");
   return { link: `${base}/#invite=${t}` }; }));
 app.post("/api/invites/:id/revoke", safe(async (q) => DB.revokeInvite(q.params.id)));
 const BOOT = randomUUID();

@@ -148,6 +148,11 @@ nav a{position:relative}nav a .bd{position:absolute;top:4px;right:12px;backgroun
 .grp2{display:flex;align-items:baseline;gap:8px;margin:26px 0 4px;border-bottom:1px solid var(--line2);padding-bottom:8px}.grp2 b{font-size:17px}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center}
 .gbox{width:min(380px,92vw);display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line2);border-radius:18px;background:var(--card)}.gbox h1{font-size:22px;margin:6px 0 0}.gbox p{margin:0}
+.dbgrid{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:60vh}.dbgrid table{border-collapse:collapse;font:12px var(--mono);min-width:100%}
+.dbgrid th{position:sticky;top:0;background:var(--panel);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dbgrid td{padding:6px 10px;border-bottom:1px solid var(--line);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.dbgrid tr:hover td{background:var(--line)}
+.dbt{border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font:12px var(--mono);cursor:pointer;background:transparent;color:var(--fg)}.dbt.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.dbcell{white-space:pre-wrap;font:12px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;max-height:300px;overflow:auto}
 .modal{position:fixed;inset:0;background:rgba(3,8,18,.6);display:none;place-items:center;z-index:20}.modal.on{display:grid}
 .mbox{width:min(720px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
 .mh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.mh b{flex:1;font-size:18px}.mb{padding:16px 18px;overflow:auto}.mb input,.mb select{width:100%}.mb .small{margin:12px 0 6px}
@@ -235,7 +240,7 @@ html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--car
 
 <section class="view" id="v-setup">
  <aside class="snav"><div class="snh"><b>Setup</b><div class="mut">One place, entered once.</div></div>
-  <div id="setupnav"><button data-s="skills">skills</button><button data-s="connections">connections</button><button data-s="secrets">secrets</button><button data-s="memory">memory</button><button data-s="you">you</button><button data-s="usage">usage</button><button data-s="appearance">appearance</button><button data-s="people" id="snpeople" style="display:none">people</button><button data-s="admin">admin</button></div></aside>
+  <div id="setupnav"><button data-s="skills">skills</button><button data-s="connections">connections</button><button data-s="secrets">secrets</button><button data-s="memory">memory</button><button data-s="you">you</button><button data-s="usage">usage</button><button data-s="appearance">appearance</button><button data-s="people" id="snpeople" style="display:none">people</button><button data-s="database" id="sndb" style="display:none">database</button><button data-s="admin">admin</button></div></aside>
  <div class="smain"><div class="crumb"><span class="small">SETUP /</span> <b id="scrumb">Skills</b></div><div class="page">
 
   <div id="sv-skills">
@@ -306,6 +311,10 @@ html[data-theme=contrast]{--bg:#000;--nav:#000;--panel:#000;--card:#0a0a0a;--car
    <form class="card row" id="invform" style="gap:10px;align-items:flex-end"><label class="f" style="flex:1">Email<input name="email" type="email" required placeholder="name@company.com"></label>
     <label class="f">Role<select name="role"><option value="member">member</option><option value="admin">admin</option></select></label><button class="btn p">Create invite link</button></form>
    <div id="invlink"></div><div id="peoplebox"></div></div>
+  <div id="sv-database"><h1>Database</h1><p class="lead">What Autopilot keeps in Postgres, read-only. Passwords and invite or sign-in tokens are hidden.</p>
+   <div id="dbtables" class="row" style="flex-wrap:wrap;gap:8px"></div>
+   <div class="row" style="margin:14px 0 8px;gap:8px"><b id="dbname"></b><span class="hint" id="dbcount"></span><span style="flex:1"></span><input id="dbq" class="srch" placeholder="Search this table"><button class="btn" id="dbprev">‹</button><button class="btn" id="dbnext">›</button></div>
+   <div class="dbgrid" id="dbgrid"></div><pre class="dbcell" id="dbcell" style="display:none"></pre></div>
   <div id="sv-admin"><h1>Admin</h1><p class="lead">Environments, guards and this server.</p><div id="adminbox"></div></div>
  </div></div>
 </section>
@@ -571,7 +580,7 @@ $("addform").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(ne
  e.target.reset();e.target.style.display="none";toast("Connector added. Now save its token.");loadConns()};
 let AUTHST={mode:"none"};
 async function gate(){AUTHST=await api("/api/auth/state");if(!AUTHST.mode)AUTHST={mode:"none"};const inv=(location.hash.match(/invite=([\w-]+)/)||[])[1];
- if(AUTHST.mode=="none"||AUTHST.user&&!inv){if(AUTHST.user){$("snpeople").style.display=AUTHST.user.role=="admin"?"":"none";$("avrole").textContent=AUTHST.user.role.toUpperCase()}else $("avout").textContent="Sign-in is off on this computer";$("gate").style.display="none";return init()}
+ if(AUTHST.mode=="none"||AUTHST.user&&!inv){if(AUTHST.user){$("snpeople").style.display=$("sndb").style.display=AUTHST.user.role=="admin"?"":"none";$("avrole").textContent=AUTHST.user.role.toUpperCase()}else $("avout").textContent="Sign-in is off on this computer";$("gate").style.display="none";return init()}
  const f=$("gform"),show=(c,on)=>f.querySelector(c).style.display=on?"":"none";let mode="login",token=null;
  if(inv){const r=await post("/api/auth/invite",{token:inv});if(r.error){$("gtitle").textContent="This invite can't be used";$("glead").textContent=r.error+(AUTHST.user?" You are already signed in.":"");}
   else{mode="accept";token=inv;$("gtitle").textContent="Join Autopilot";$("glead").textContent=`You were invited as ${r.role}. Choose your name and a password.`;f.email.value=r.email;f.email.readOnly=true}}
@@ -607,9 +616,24 @@ $("avatar").onclick=e=>{e.stopPropagation();$("avmenu").classList.toggle("on")};
 $("avmenu").onclick=async e=>{const a=e.target.closest("[data-m]");if(!a)return;const m=a.dataset.m;$("avmenu").classList.remove("on");
  if(m=="signout"){if(AUTHST.mode=="none")return toast("Sign-in is off on this computer: Autopilot runs without a database.");await post("/api/auth/logout",{});location.hash="";location.reload();return}go("setup");setupTab(m=="monitor"?"admin":m)};
 /* ---- setup */
-const STITLE={skills:"Skills",connections:"Connections",secrets:"Secrets",memory:"Memory",you:"You",usage:"Usage",appearance:"Appearance",people:"People",admin:"Admin"};
+const STITLE={skills:"Skills",connections:"Connections",secrets:"Secrets",memory:"Memory",you:"You",usage:"Usage",appearance:"Appearance",people:"People",database:"Database",admin:"Admin"};
 function setupTab(t){setupTab.cur=t;document.querySelectorAll("#setupnav button").forEach(b=>b.classList.toggle("on",b.dataset.s==t));Object.keys(STITLE).forEach(x=>$("sv-"+x).style.display=x==t?"":"none");$("scrumb").textContent=STITLE[t];
- ({skills:loadSkills,connections:()=>{loadConns();loadRepos()},secrets:loadSecrets,memory:loadKb,you:loadYou,usage:loadUsage,appearance:()=>applyTheme(YOU.theme),people:loadPeople,admin:loadAdmin})[t]()}
+ ({skills:loadSkills,connections:()=>{loadConns();loadRepos()},secrets:loadSecrets,memory:loadKb,you:loadYou,usage:loadUsage,appearance:()=>applyTheme(YOU.theme),people:loadPeople,database:loadDb,admin:loadAdmin})[t]()}
+let DBT={name:"",off:0,total:0};
+async function loadDb(){const t=await api("/api/db/tables");if(t.error){$("dbtables").innerHTML=`<p class="mut">${esc(t.error)}</p>`;return}
+ $("dbtables").innerHTML=t.map(x=>`<button class="dbt" data-t="${esc(x.name)}">${esc(x.name)} · ${x.rows}</button>`).join("");
+ $("dbtables").querySelectorAll(".dbt").forEach(b=>b.onclick=()=>{DBT={name:b.dataset.t,off:0};$("dbq").value="";dbRows()});
+ if(!DBT.name){const pref=t.find(x=>x.name=="sessions")||t[0];if(pref)DBT={name:pref.name,off:0}}if(DBT.name)dbRows()}
+const cellTxt=v=>v===null?"∅":typeof v=="object"?JSON.stringify(v):String(v);
+async function dbRows(){const r=await api(`/api/db/tables/${encodeURIComponent(DBT.name)}?offset=${DBT.off}&limit=50&search=${encodeURIComponent($("dbq").value.trim())}`);
+ document.querySelectorAll(".dbt").forEach(b=>b.classList.toggle("on",b.dataset.t==DBT.name));$("dbcell").style.display="none";
+ if(r.error){$("dbgrid").innerHTML=`<p class="mut" style="padding:12px">${esc(r.error)}</p>`;return}DBT.total=r.total;
+ $("dbname").textContent=DBT.name;$("dbcount").textContent=r.total?`rows ${DBT.off+1}–${Math.min(DBT.off+50,r.total)} of ${r.total}`:"no rows";
+ $("dbgrid").innerHTML=`<table><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${r.rows.map(row=>`<tr>${r.columns.map(c=>{const v=cellTxt(row[c]),t=/^(created|updated|expires|used_at|last_seen|at)$/.test(c)&&/^\d{12,}$/.test(v)?new Date(+v).toLocaleString():v;return `<td title="${esc(t.slice(0,300))}">${esc(t.slice(0,120))}</td>`}).join("")}</tr>`).join("")}</table>`;
+ $("dbgrid").querySelectorAll("td").forEach((td,i)=>td.onclick=()=>{const row=r.rows[Math.floor(i/r.columns.length)],c=r.columns[i%r.columns.length],v=row[c];
+  $("dbcell").textContent=`${c}:\n`+(v&&typeof v=="object"?JSON.stringify(v,null,2):cellTxt(v));$("dbcell").style.display=""})}
+$("dbq").oninput=()=>{clearTimeout(dbRows.h);dbRows.h=setTimeout(()=>{DBT.off=0;dbRows()},300)};
+$("dbprev").onclick=()=>{if(DBT.off>0){DBT.off=Math.max(0,DBT.off-50);dbRows()}};$("dbnext").onclick=()=>{if(DBT.off+50<DBT.total){DBT.off+=50;dbRows()}};
 async function loadPeople(){const [u,i]=await Promise.all([api("/api/users"),api("/api/invites")]);if(u.error){$("peoplebox").innerHTML=`<p class="mut">${esc(u.error)}</p>`;return}
  const me=AUTHST.user||{};
  $("peoplebox").innerHTML=`<div class="card"><div class="small">PEOPLE · ${u.length}</div>${u.map(x=>`<div class="tool" style="grid-template-columns:1fr auto auto auto"><div><div class="n">${esc(x.name)}${x.id==me.id?" (you)":""}</div><div class="ds">${esc(x.email)} · ${x.lastSeen?"seen "+ago(x.lastSeen):"never signed in"}${x.disabled?" · disabled":""}</div></div>
