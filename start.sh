@@ -11,14 +11,16 @@ TEAM_LINK=$(grep -E '^TEAM_LINK=' .env 2>/dev/null | cut -d= -f2)
 # The tunnel keeps running across Autopilot restarts, so the team link stays the same until the Mac restarts.
 TPID=$(cat data/tunnel.pid 2>/dev/null)
 if [ "$TEAM_LINK" = "1" ] && command -v cloudflared >/dev/null; then
-  if [ -n "$TPID" ] && kill -0 "$TPID" 2>/dev/null && [ -s data/public-url ]; then
+  # Reuse the running tunnel only if its link still answers (Cloudflare can drop free links).
+  if [ -n "$TPID" ] && kill -0 "$TPID" 2>/dev/null && [ -s data/public-url ] && curl -s -m 10 -o /dev/null "$(cat data/public-url)/api/auth/state"; then
     echo; echo "Team link: $(cat data/public-url)"; echo
   else
-    rm -f data/public-url
+    [ -n "$TPID" ] && kill "$TPID" 2>/dev/null && sleep 1
+    rm -f data/public-url data/tunnel.log
     nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:${PORT:-4747} > data/tunnel.log 2>&1 &
     echo $! > data/tunnel.pid
     for i in $(seq 1 30); do
-      URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' data/tunnel.log | head -1)
+      URL=$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' data/tunnel.log | head -1)
       [ -n "$URL" ] && break; sleep 1
     done
     if [ -n "$URL" ]; then echo "$URL" > data/public-url; echo; echo "Team link: $URL"; echo;
