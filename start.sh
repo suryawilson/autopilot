@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts Autopilot on http://localhost:4747 (also used by the IntelliJ run configuration).
+# Starts Autopilot (Codex / OpenAI edition) on http://localhost:4848 (also used by the IntelliJ run configuration).
 # With TEAM_LINK=1 in .env it also opens a free Cloudflare HTTPS link for your team and writes it to data/public-url.
 # To close the team link: kill $(cat data/tunnel.pid)
 # The Mac is kept awake (no idle sleep) for as long as Autopilot runs.
@@ -17,7 +17,7 @@ if [ "$TEAM_LINK" = "1" ] && command -v cloudflared >/dev/null; then
   else
     [ -n "$TPID" ] && kill "$TPID" 2>/dev/null && sleep 1
     rm -f data/public-url data/tunnel.log
-    nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:${PORT:-4747} > data/tunnel.log 2>&1 &
+    nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:${PORT:-4848} > data/tunnel.log 2>&1 &
     echo $! > data/tunnel.pid
     for i in $(seq 1 30); do
       URL=$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' data/tunnel.log | head -1)

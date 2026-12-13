@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Autopilot</title>
+<title>Autopilot (Codex)</title>
 <link rel="icon" type="image/svg+xml" href="/logo-mark.svg">
 <style>
 :root{--bg:#0c1524;--nav:#0a1220;--panel:#0f1a2b;--card:#132238;--card2:#18294a;--line:#22344f;--line2:#2c4163;--fg:#e4ebf5;--mut:#8b9bb4;--dim:#5f7090;
@@ -407,7 +407,7 @@ document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{document.querySelec
 let cur=null,es=null,S=null,sessions=[];
 function fresh(){return{events:[],steps:{},group:null,cost:0,turns:0,ctx:0,ms:0,win:0,runs:[],tok:{in:0,cread:0,cwrite:0,out:0},models:{}}}
 async function init(){const h=await api("/api/health");$("env").innerHTML=h.envs.map(e=>`<option value="${e.name}" ${e.enabled?"":"disabled"}>env: ${e.name}</option>`).join("");
- $("model").innerHTML=h.models.map(m=>`<option value="${m}">${m.replace(/^claude-/,"").replace(/-(\d)-(\d)$/," $1.$2").replace(/^./,c=>c.toUpperCase())}</option>`).join("");
+ $("model").innerHTML=h.models.map(m=>`<option value="${m}">${m}</option>`).join("");
  $("hmodel").innerHTML=$("model").innerHTML;footer(h);emptyState();await list();connChip();home();
  setInterval(async()=>{footer(await api("/api/health"));await list();if($("v-home").classList.contains("on"))home()},8000);setInterval(()=>{const n=Date.now();document.querySelectorAll("#hrunning [data-since]").forEach(e=>e.textContent=hh(n-e.dataset.since))},1000)}
 let BOOTID=null;const footer=h=>{if(!h||!h.boot)return;if(BOOTID&&h.boot!==BOOTID&&!$("updbar")){document.body.insertAdjacentHTML("beforeend",'<div id="updbar" class="toast" style="display:block;cursor:pointer">Autopilot was updated or restarted. Click here to reload the page.</div>');$("updbar").onclick=()=>location.reload()}BOOTID=BOOTID||h.boot;$("status").textContent=`online · v${h.version} · ${h.running} running`;const b=$("apprbadge");b.textContent=h.approvals||"";b.style.display=h.approvals?"block":"none";
@@ -666,7 +666,7 @@ async function loadRepos(){REPOS=await api("/api/repos");const gh=CONNS.find(c=>
 $("repoform").onsubmit=async e=>{e.preventDefault();const r=await post("/api/repos",formObj(e.target));if(r.error)return setMsg("repomsg",r.error,false);e.target.reset();e.target.branch.value="main";setMsg("repomsg","Saved",true);loadRepos();studio()};
 async function loadSecrets(){const d=await api("/api/secrets");const row=(k,l,w,set)=>`<div class="tool" style="grid-template-columns:1fr 1fr auto"><span class="n">${esc(k)}</span><span class="hint">${esc(l)} · ${esc(w)}</span><span class="${set?"msg ok":"msg bad"}">${set?"set":"not set"}</span></div>`;
  $("seclist").innerHTML=`<div class="card" style="padding:6px 0">${d.connectors.map(x=>row(x.key,x.label,x.connector,x.set)).join("")}${d.env.map(x=>row(x.key,"from .env","server",x.set)).join("")}</div>
-  <p class="hint">Connection secrets live in <span class="mono">.connectors.env</span>; change them on Connections. Server secrets live in <span class="mono">.env</span>. Claude sign-in comes from <span class="mono">claude auth login</span> on this computer.</p>`}
+  <p class="hint">Connection secrets live in <span class="mono">.connectors.env</span>; change them on Connections. Server secrets live in <span class="mono">.env</span>. The OpenAI key is <span class="mono">OPENAI_API_KEY</span> in <span class="mono">.env</span>.</p>`}
 async function loadKb(){const l=await api("/api/knowledge");$("kblist").innerHTML=l.map(f=>`<div class="tool" style="grid-template-columns:1fr auto auto"><span class="n">${esc(f.path)}</span><span class="hint">${(f.size/1024).toFixed(1)} KB · ${fmtT(f.mtime)}</span><button class="iconbtn" data-del="${esc(f.path)}">✕</button></div>`).join("")||'<div class="tool" style="grid-template-columns:1fr"><span class="hint">No documents yet.</span></div>';
  document.querySelectorAll("#kblist [data-del]").forEach(b=>b.onclick=async()=>{if(!confirm(`Delete ${b.dataset.del} from memory?`))return;await post("/api/knowledge/delete",{path:b.dataset.del});loadKb()})}
 $("kbfile").onchange=async e=>{for(const f of e.target.files){const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result.split(",")[1]);rd.readAsDataURL(f)});

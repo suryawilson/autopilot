@@ -1,3 +1,16 @@
+# Autopilot — Codex edition
+
+This copy runs its agent on **OpenAI** (Responses API, codex models by default) instead of Claude. Everything else is the same app:
+same UI, connectors, approvals and guards. The agent loop is in `agent.mjs`; it offers the tools Read, Glob, Grep, Bash, Write, Edit
+plus your MCP connectors, and every call passes the same guard (`makeGuard` in `server.mjs`) before it runs.
+
+- Put `OPENAI_API_KEY=...` in `.env` (see `.env.example`), then `./start.sh`. It runs on **http://localhost:4848**, next to the Claude edition on 4747.
+- The model menu is read from your OpenAI account (codex models first), or set `OPENAI_MODELS`.
+- System prompt: `AGENTS.md`. Set `OPENAI_PRICES` if you want costs on the Usage page.
+- Not carried over from the Claude edition: subagents, and showing images/PDFs to the model.
+
+---
+
 # Autopilot prototype
 Investigation console on the Claude Agent SDK. No build step.
 

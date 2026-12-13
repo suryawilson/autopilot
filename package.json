@@ -1,17 +1,16 @@
 {
-  "name": "autopilot-proto",
+  "name": "autopilot-codex",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "latest",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "^4.19.2",
     "pg": "^8.23.1"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22"
   }
 }
